@@ -1,24 +1,20 @@
 package naqalBuddy.Base;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
-import java.nio.Buffer;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
-
-
 public class ReadSystemFiles {
 
-    private String rootFolder = Paths.get(".").toAbsolutePath().normalize().toString();
-    private String pathToSkills = rootFolder + "/skills/";
-    private String pathToBaseSkill = pathToSkills + "baseSkill.md";
-
+    // file names
+    private String baseSkill = "baseSkill.md";
 
     public String baseSkill(){
         // is it there? show this if not
+        Base base = new Base();
+        String pathToBaseSkill = base.skillDir() + baseSkill;
+
         Path baseSkillPath = Path.of(pathToBaseSkill);  
 
         if (!Files.exists(baseSkillPath)){
@@ -67,8 +63,6 @@ public class ReadSystemFiles {
         }
     }
     public void readPaths(){
-        System.out.println(pathToSkills);
-        System.out.println(rootFolder);
         System.out.println("============");
         System.out.println(baseSkill());
         System.out.println("============");
