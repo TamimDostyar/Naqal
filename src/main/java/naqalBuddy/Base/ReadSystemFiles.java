@@ -1,18 +1,23 @@
 package naqalBuddy.Base;
 
 import java.io.BufferedReader;
+import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.HashMap;
+
 public class ReadSystemFiles {
+    Base base = new Base();
 
     // file names
     private String baseSkill = "baseSkill.md";
+    private String settingsData = "settings.json";
 
+    // base skill
     public String baseSkill(){
         // is it there? show this if not
-        Base base = new Base();
         String pathToBaseSkill = base.skillDir() + baseSkill;
 
         Path baseSkillPath = Path.of(pathToBaseSkill);  
@@ -39,6 +44,16 @@ public class ReadSystemFiles {
         }
     }
 
+    // json settings
+    public HashMap<String, Object> systenSettings(){
+        String settingsFile = base.rootDir() + settingsData;
+        HashMap<String, Object> output = base.stringToJson(settingsFile);
+
+        if (!Files.exists(Path.of(settingsFile))){
+            output.put("status", "Failed. please provide a valid path.");
+        }
+        return output;
+    }
 
     public String readFile(String filePath){
 

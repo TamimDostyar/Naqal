@@ -1,4 +1,5 @@
-package test.java.naqalBuddy;
+// package test.java.naqalBuddy;
+package naqalBuddy;
 
 import static org.junit.Assert.assertTrue;
 
