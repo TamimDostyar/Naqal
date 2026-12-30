@@ -5,6 +5,9 @@ import naqalBuddy.services.downloader.FetchReq;
 import naqalBuddy.services.api.GenerativeSetup;
 import java.io.IOException;
 
+/**
+ * Provides configuration access and model-requirement checks to generative services.
+ */
 class GenerativeSetup extends Config {
     private final FetchReq fetchReq;
 
@@ -17,9 +20,15 @@ class GenerativeSetup extends Config {
         this(new FetchReq());
     }
 
+    /**
+     * Creates the setup wrapper with a supplied model-requirement checker.
+     *
+     * @param fetchReq model availability and download service
+     */
     GenerativeSetup(FetchReq fetchReq) {
         this.fetchReq = fetchReq;
     }
+
     /**
      * Reports whether the configured model or a cache entry is missing.
      *

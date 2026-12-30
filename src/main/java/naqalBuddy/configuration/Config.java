@@ -35,9 +35,9 @@ class GetEnvs {
         return this.modelName;
     }
     /**
-     * Sets the max_token configuration value.
+     * Sets the stream configuration value.
      *
-     * @param max token context-window value
+     * @param stream stream configuration value
      */
     public void setStream(Object stream){
         this.stream = stream;
@@ -68,38 +68,83 @@ class GetEnvs {
         return this.stream;
     }
 
+    /**
+     * Sets the configured vision-model identifier.
+     *
+     * @param visionModel vision-model identifier
+     */
     public void setVisionModel(Object visionModel){
         this.visionModel = visionModel;
     }
 
+    /**
+     * Returns the configured vision-model identifier.
+     *
+     * @return the vision-model identifier
+     */
     public Object getVisionModel(){
         return this.visionModel;
     }
 
+    /**
+     * Returns the configured vision-model identifier.
+     *
+     * @return the vision-model identifier
+     */
     public Object getVisionModelName(){
         return getVisionModel();
     }
 
+    /**
+     * Sets the vision-model identifier through the legacy vision alias.
+     *
+     * @param vision vision-model identifier
+     */
     public void setVision(Object vision){
         setVisionModel(vision);
     }
 
+    /**
+     * Returns the vision-model identifier through the legacy vision alias.
+     *
+     * @return the vision-model identifier
+     */
     public Object getVision(){
         return getVisionModel();
     }
 
+    /**
+     * Sets the configured model API endpoint.
+     *
+     * @param url model API endpoint
+     */
     public void setURL(Object url){
         this.url = url;
     }
 
+    /**
+     * Returns the configured model API endpoint.
+     *
+     * @return the endpoint as a string, or {@code null} if unset
+     */
     public String getURL(){
         return this.url == null ? null : this.url.toString();
     }
 
+    /**
+     * Sets the model API endpoint through the camel-case alias.
+     *
+     * @param url model API endpoint
+     */
     public void setUrl(Object url){
         setURL(url);
     }
 
+    /**
+     * Returns the model API endpoint through the camel-case alias.
+     *
+     * @return the endpoint as a string, or {@code null} if unset
+     */
     public String getUrl(){
         return getURL();
     }
@@ -112,6 +157,9 @@ public class Config extends GetEnvs{
     GetEnvs getEnvironments = new GetEnvs();
     ReadSystemFiles readFiles = new ReadSystemFiles();
 
+    /**
+     * Creates a configuration object and loads settings from disk.
+     */
     public Config(){
         config();
     }

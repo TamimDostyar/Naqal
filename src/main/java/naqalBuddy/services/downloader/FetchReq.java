@@ -43,6 +43,13 @@ public class FetchReq {
         );
     }
 
+    /**
+     * Creates a downloader with explicit paths and settings.
+     *
+     * @param huggingFaceHub Hugging Face cache directory
+     * @param modelDirectory directory for downloaded model files
+     * @param settings model settings
+     */
     FetchReq(Path huggingFaceHub, Path modelDirectory, Map<String, Object> settings) {
         this.huggingFaceHub = huggingFaceHub;
         this.modelDirectory = modelDirectory;
@@ -59,6 +66,12 @@ public class FetchReq {
         return !isModelAvailable();
     }
 
+    /**
+     * Checks for the configured repository in the Hugging Face cache or a downloaded model file.
+     *
+     * @return {@code true} if either local location indicates the model is available
+     * @throws IOException if required settings are missing or invalid
+     */
     boolean isModelAvailable() throws IOException {
         String repository = requiredSetting("modelRepo");
         String fileName = requiredSetting("modelFile");
@@ -108,6 +121,13 @@ public class FetchReq {
         }
     }
 
+    /**
+     * Reads and validates a required string setting.
+     *
+     * @param key setting name
+     * @return the trimmed setting value
+     * @throws IOException if the value is missing, blank, or an invalid model file path
+     */
     private String requiredSetting(String key) throws IOException {
         Object value = settings.get(key);
         if (!(value instanceof String) || ((String) value).trim().isEmpty()) {
@@ -120,6 +140,12 @@ public class FetchReq {
         return result;
     }
 
+    /**
+     * Loads the {@code NaqalSettings} object from the application settings file.
+     *
+     * @return a copy of settings with string keys
+     * @throws IOException if the settings object is unavailable or malformed
+     */
     private static Map<String, Object> readSettings() throws IOException {
         HashMap<String, Object> fileContent = new ReadSystemFiles().systenSettings();
         Object rawSettings = fileContent.get("NaqalSettings");
