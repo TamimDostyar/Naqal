@@ -1,7 +1,11 @@
 {
     "NaqalSettings": {
-        "ModelName": "Qwen2.5 Coder 7B Heretic",
-        "Temp": 0,
-        "Context": 1024
+        "modelName": "Qwen2.5 Coder 7B Heretic",
+        "visionModel": "Qwen3.5-0.8B-GGUF",
+        "modelRepo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
+        "modelFile": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+        "url": "http://localhost:8080/v1/chat/completions",
+        "stream": false,
+        "context": 1024
     }
 }

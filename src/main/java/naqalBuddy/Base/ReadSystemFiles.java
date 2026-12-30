@@ -9,6 +9,9 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.HashMap;
 
+/**
+ * Reads Naqal skill files and application settings from disk.
+ */
 public class ReadSystemFiles {
     Base base = new Base();
 
@@ -17,6 +20,11 @@ public class ReadSystemFiles {
     private String settingsData = "settings/settings.json";
 
     // base skill
+    /**
+     * Reads the base skill prompt.
+     *
+     * @return the prompt contents, or an explanatory message if the file is unavailable
+     */
     public String baseSkill(){
         // is it there? show this if not
         String pathToBaseSkill = base.skillDir() + baseSkill;
@@ -45,6 +53,13 @@ public class ReadSystemFiles {
     }
 
     // json settings
+    /**
+     * Reads settings/settings.json from the application root.
+     *
+     * <p>This method retains its misspelled historical name for API compatibility.</p>
+     *
+     * @return parsed settings, or a status/error map when the file cannot be read
+     */
     public HashMap<String, Object> systenSettings(){
         Path settingsFile = Paths.get(base.rootDir(), settingsData);
         if (!Files.exists(settingsFile)){
@@ -65,6 +80,12 @@ public class ReadSystemFiles {
         return output;
     }
 
+    /**
+     * Reads a text file as a UTF-8-independent platform string.
+     *
+     * @param filePath path to the file
+     * @return file contents, or an explanatory message when the file cannot be read
+     */
     public String readFile(String filePath){
 
         if (!Files.exists(Path.of(filePath))){
@@ -87,6 +108,9 @@ public class ReadSystemFiles {
             return e.toString();
         }
     }
+    /**
+     * Prints the base skill prompt to standard output.
+     */
     public void readPaths(){
         System.out.println("============");
         System.out.println(baseSkill());
