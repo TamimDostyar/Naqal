@@ -65,7 +65,7 @@ Generate Javadoc API documentation:
 mvn javadoc:javadoc
 ```
 
-The generated HTML is written to `target/site/apidocs/`.
+The generated HTML is written to `target/reports/apidocs/`.
 
 ## Model storage
 
