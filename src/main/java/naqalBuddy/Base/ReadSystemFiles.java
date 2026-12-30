@@ -1,11 +1,12 @@
 package naqalBuddy.Base;
 
 import java.io.BufferedReader;
-import java.io.File;
 import java.io.FileReader;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.Paths;
 import java.util.HashMap;
 
 public class ReadSystemFiles {
@@ -13,7 +14,7 @@ public class ReadSystemFiles {
 
     // file names
     private String baseSkill = "baseSkill.md";
-    private String settingsData = "settings.json";
+    private String settingsData = "settings/settings.json";
 
     // base skill
     public String baseSkill(){
@@ -23,7 +24,6 @@ public class ReadSystemFiles {
         Path baseSkillPath = Path.of(pathToBaseSkill);  
 
         if (!Files.exists(baseSkillPath)){
-            System.out.println("file is not there ma boi");
             return "baseSkill is not found";
         }
 
@@ -46,12 +46,22 @@ public class ReadSystemFiles {
 
     // json settings
     public HashMap<String, Object> systenSettings(){
-        String settingsFile = base.rootDir() + settingsData;
-        HashMap<String, Object> output = base.stringToJson(settingsFile);
-
-        if (!Files.exists(Path.of(settingsFile))){
+        Path settingsFile = Paths.get(base.rootDir(), settingsData);
+        if (!Files.exists(settingsFile)){
+            HashMap<String, Object> output = new HashMap<>();
             output.put("status", "Failed. please provide a valid path.");
+            return output;
         }
+
+        HashMap<String, Object> output;
+        try {
+            String data = new String(Files.readAllBytes(settingsFile), StandardCharsets.UTF_8);
+            output = base.stringToJson(data);
+        } catch (IOException e) {
+            output = new HashMap<>();
+            output.put("failed", e.toString());
+        }
+        System.out.println(output);
         return output;
     }
 
