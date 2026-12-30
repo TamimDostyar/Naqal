@@ -1,0 +1,7 @@
+{
+    "NaqalSettings": {
+        "ModelName": "Qwen2.5 Coder 7B Heretic",
+        "Temp": 0,
+        "Context": 1024
+    }
+}
