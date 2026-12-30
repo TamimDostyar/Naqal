@@ -81,7 +81,7 @@ public class ReadSystemFiles {
     }
 
     /**
-     * Reads a text file as a UTF-8-independent platform string.
+     * Reads a text file using the platform's default character encoding.
      *
      * @param filePath path to the file
      * @return file contents, or an explanatory message when the file cannot be read
@@ -108,9 +108,6 @@ public class ReadSystemFiles {
             return e.toString();
         }
     }
-    /**
-     * Prints the base skill prompt to standard output.
-     */
     // public void readPaths(){
     //     System.out.println("============");
     //     System.out.println(baseSkill());

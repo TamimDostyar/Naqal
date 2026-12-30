@@ -60,7 +60,7 @@ class GetEnvs {
         return this.contextWindow;
     }
     /**
-     * Returns thes stream configuration value.
+     * Returns the stream configuration value.
      *
      * @return the configured stream value
      */
