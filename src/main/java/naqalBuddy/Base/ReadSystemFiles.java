@@ -111,11 +111,11 @@ public class ReadSystemFiles {
     /**
      * Prints the base skill prompt to standard output.
      */
-    public void readPaths(){
-        System.out.println("============");
-        System.out.println(baseSkill());
-        System.out.println("============");
-    }
+    // public void readPaths(){
+    //     System.out.println("============");
+    //     System.out.println(baseSkill());
+    //     System.out.println("============");
+    // }
 
 
 }

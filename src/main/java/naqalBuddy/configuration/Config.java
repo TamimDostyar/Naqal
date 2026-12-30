@@ -9,13 +9,14 @@ import naqalBuddy.Base.ReadSystemFiles;
  */
 class GetEnvs {
     private Object modelName;
-    private Object temperature;
     private Object contextWindow;
-
+    private Object stream;
+    private Object visionModel;
+    private Object url;
     /**
      * Creates an empty environment-value holder.
      */
-    public GetEnvs(){System.out.println("get of here brotha!");}
+    public GetEnvs(){}
 
     /**
      * Sets the display model name.
@@ -33,23 +34,13 @@ class GetEnvs {
     public Object getModelName(){
         return this.modelName;
     }
-
     /**
-     * Sets the streaming configuration value.
+     * Sets the max_token configuration value.
      *
-     * @param temperature streaming value
+     * @param max token context-window value
      */
-    public void setTemp(Object temperature){
-        this.temperature = temperature;
-    }
-
-    /**
-     * Returns the streaming configuration value.
-     *
-     * @return the configured streaming value
-     */
-    public Object getTemp(){
-        return temperature;
+    public void setStream(Object stream){
+        this.stream = stream;
     }
 
     /**
@@ -65,10 +56,53 @@ class GetEnvs {
      *
      * @return the configured context-window value
      */
-    public Object getContextWindow(){
+    public Object max_token(){
         return this.contextWindow;
     }
+    /**
+     * Returns thes stream configuration value.
+     *
+     * @return the configured stream value
+     */
+    public Object getStream(){
+        return this.stream;
+    }
 
+    public void setVisionModel(Object visionModel){
+        this.visionModel = visionModel;
+    }
+
+    public Object getVisionModel(){
+        return this.visionModel;
+    }
+
+    public Object getVisionModelName(){
+        return getVisionModel();
+    }
+
+    public void setVision(Object vision){
+        setVisionModel(vision);
+    }
+
+    public Object getVision(){
+        return getVisionModel();
+    }
+
+    public void setURL(Object url){
+        this.url = url;
+    }
+
+    public String getURL(){
+        return this.url == null ? null : this.url.toString();
+    }
+
+    public void setUrl(Object url){
+        setURL(url);
+    }
+
+    public String getUrl(){
+        return getURL();
+    }
 
 }
 /**
@@ -77,6 +111,10 @@ class GetEnvs {
 public class Config extends GetEnvs{
     GetEnvs getEnvironments = new GetEnvs();
     ReadSystemFiles readFiles = new ReadSystemFiles();
+
+    public Config(){
+        config();
+    }
 
     /**
      * Reads settings and populates the environment-value holder.
@@ -89,8 +127,17 @@ public class Config extends GetEnvs{
         if (settings instanceof Map<?, ?>) {
             Map<?, ?> values = (Map<?, ?>) settings;
             getEnvironments.setModelName(values.get("modelName"));
-            getEnvironments.setTemp(values.get("stream"));
+            // getEnvironments.setTemp(values.get("stream"));
+            getEnvironments.setStream(values.get("stream"));
             getEnvironments.setContextWindow(values.get("context"));
+            getEnvironments.setVisionModel(values.get("visionModel"));
+            getEnvironments.setURL(values.get("url"));
+
+            setModelName(values.get("modelName"));
+            setStream(values.get("stream"));
+            setContextWindow(values.get("context"));
+            setVisionModel(values.get("visionModel"));
+            setURL(values.get("url"));
         }
         return output;
 
@@ -102,6 +149,8 @@ public class Config extends GetEnvs{
     public void readData(){
         config();
         System.out.println(getEnvironments.getModelName());
-        System.out.println(getEnvironments.getContextWindow());
+        System.out.println(getEnvironments.max_token());
+        System.out.println(getEnvironments.getVisionModel());
+        System.out.println(getEnvironments.getURL());
     }
 }

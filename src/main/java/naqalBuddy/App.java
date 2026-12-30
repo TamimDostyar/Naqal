@@ -1,8 +1,6 @@
 package naqalBuddy;
 
 
-import naqalBuddy.Base.ReadSystemFiles;
-import naqalBuddy.configuration.Config;
 import naqalBuddy.services.api.Generative;
 import java.io.IOException;
 
@@ -20,13 +18,10 @@ public class App {
      * @throws IOException if settings cannot be read or the model cannot be prepared
      */
     public static void main(String[] args) throws IOException {
-        new Generative().ensureRequirements();
-
-        Config configuration = new Config();
-        ReadSystemFiles readFiles = new ReadSystemFiles();
-
-        readFiles.readPaths();
-        configuration.readData();
+        Generative generative = new Generative();
+        generative.ensureRequirements();
+        System.out.println(generative.getVisionModel());
+        System.out.println(generative.getURL());
         System.out.println("hello world");
     }
 }

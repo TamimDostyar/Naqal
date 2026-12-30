@@ -39,7 +39,8 @@ public class FetchReq {
         this(
                 Paths.get(System.getProperty("user.home"), ".cache", "huggingface", "hub"),
                 Paths.get(System.getProperty("user.home"), ".naqal", "models"),
-                readSettings());
+                readSettings()
+        );
     }
 
     FetchReq(Path huggingFaceHub, Path modelDirectory, Map<String, Object> settings) {
