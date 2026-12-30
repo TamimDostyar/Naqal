@@ -60,13 +60,17 @@ public class BaseReq {
                 "stream", stream
             );
 
-            HttpRequest request = HttpRequest.newBuilder()
+            HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
                     .uri(URI.create(url.toString()))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(
                             mapper.writeValueAsString(body)
-                    ))
-                    .build();
+                    ));
+            String apiKey = configuration.getAPIKEY();
+            if (apiKey != null && !apiKey.trim().isEmpty()) {
+                requestBuilder.header("Authorization", "Bearer " + apiKey.trim());
+            }
+            HttpRequest request = requestBuilder.build();
 
             HttpResponse<String> response = client.send(
                     request,

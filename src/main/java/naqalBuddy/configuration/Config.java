@@ -13,6 +13,7 @@ class GetEnvs {
     private Object stream;
     private Object visionModel;
     private Object url;
+    private Object apiKey;
     /**
      * Creates an empty environment-value holder.
      */
@@ -132,6 +133,24 @@ class GetEnvs {
     }
 
     /**
+     * Sets the API key used to authenticate model requests.
+     *
+     * @param apiKey API key value
+     */
+    public void setAPIKEY(Object apiKey) {
+        this.apiKey = apiKey;
+    }
+
+    /**
+     * Returns the API key used to authenticate model requests.
+     *
+     * @return the configured API key, or {@code null} if unset
+     */
+    public String getAPIKEY() {
+        return this.apiKey == null ? null : this.apiKey.toString();
+    }
+
+    /**
      * Sets the model API endpoint through the camel-case alias.
      *
      * @param url model API endpoint
@@ -180,12 +199,14 @@ public class Config extends GetEnvs{
             getEnvironments.setContextWindow(values.get("context"));
             getEnvironments.setVisionModel(values.get("visionModel"));
             getEnvironments.setURL(values.get("url"));
+            getEnvironments.setAPIKEY(values.get("NAQAL_API_KEY"));
 
             setModelName(values.get("modelName"));
             setStream(values.get("stream"));
             setContextWindow(values.get("context"));
             setVisionModel(values.get("visionModel"));
             setURL(values.get("url"));
+            setAPIKEY(values.get("NAQAL_API_KEY"));
         }
         return output;
 

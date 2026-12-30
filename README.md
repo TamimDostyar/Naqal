@@ -45,6 +45,10 @@ Application settings live in `settings/settings.json`:
 
 The prompt used by Naqal is stored in `skills/baseSkill.md`.
 
+If the model API requires authentication, configure the optional
+`NAQAL_API_KEY` setting in `settings/settings.json`. Naqal sends it as a Bearer
+token. Do not commit a real API key.
+
 ## Build and run
 
 Compile and test the project:

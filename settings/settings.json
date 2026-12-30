@@ -6,6 +6,7 @@
         "modelFile": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
         "url": "http://localhost:8080/v1/chat/completions",
         "stream": false,
-        "context": 1024
+        "context": 1024,
+        "NAQAL_API_KEY": "local"
     }
 }

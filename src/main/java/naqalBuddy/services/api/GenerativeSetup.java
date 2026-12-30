@@ -49,12 +49,4 @@ class GenerativeSetup extends Config {
             fetchReq.fetchReq();
         }
     }
-    /**
-     * Reports whether vision support is available.
-     *
-     * @return {@code true} in the current implementation
-     */
-    public boolean isVisionWorking() {
-        return true;
-    }
 }

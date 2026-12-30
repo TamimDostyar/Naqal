@@ -3,6 +3,11 @@ package naqalBuddy;
 
 import naqalBuddy.services.api.Generative;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+import java.util.Base64;
+import java.util.HashMap;
 
 /**
  * Application entry point for Naqal.
@@ -19,9 +24,21 @@ public class App {
      */
     public static void main(String[] args) throws IOException {
         Generative generative = new Generative();
+
+        // ensure everything is downloaded
         generative.ensureRequirements();
-        System.out.println(generative.getVisionModel());
-        System.out.println(generative.getURL());
-        System.out.println("hello world");
+
+        // test the system
+        Path assetFile = Paths.get("assets", "Test1.png").toAbsolutePath().normalize();
+        String imageData = "data:image/png;base64,"
+                + Base64.getEncoder().encodeToString(Files.readAllBytes(assetFile));
+        HashMap<String, String> output =
+                generative.mergeVisionWithLLM("Answer", imageData);
+        if (output.containsKey("failure")) {
+            throw new IOException("Image analysis failed: " + output.get("failure"));
+        }
+        String answer = output.get("success");
+        System.out.println(answer);
+
     }
 }

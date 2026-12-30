@@ -76,7 +76,6 @@ public class ReadSystemFiles {
             output = new HashMap<>();
             output.put("failed", e.toString());
         }
-        System.out.println(output);
         return output;
     }
 
