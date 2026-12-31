@@ -1,4 +1,4 @@
-package overlay;
+package overlay.view;
 
 import javafx.scene.control.Button;
 import javafx.scene.paint.Color;
@@ -7,7 +7,7 @@ import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 
 final class IconButton extends Button {
-    IconButton(String description, String path, Runnable action) {
+    IconButton(String description, String path) {
         SVGPath icon = new SVGPath();
         icon.setContent(path);
         icon.setFill(Color.TRANSPARENT);
@@ -16,6 +16,5 @@ final class IconButton extends Button {
         icon.setStrokeWidth(1.7);
         setGraphic(icon);
         setAccessibleText(description);
-        setOnAction(event -> action.run());
     }
 }

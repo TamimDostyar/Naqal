@@ -1,11 +1,11 @@
-package overlay;
+package overlay.platform;
 
 import com.sun.jna.Function;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Pointer;
 
 /** AppKit calls for this process only. Use on the JavaFX application thread. */
-final class MacWindows {
+public final class MacWindows {
     private static final NativeLibrary OBJC = NativeLibrary.getInstance("objc");
     private static final Function MESSAGE = OBJC.getFunction("objc_msgSend");
     private static final Pointer APP = MESSAGE.invokePointer(new Object[]{
@@ -14,6 +14,10 @@ final class MacWindows {
 
     private static Pointer selector(String name) {
         return OBJC.getFunction("sel_registerName").invokePointer(new Object[]{name});
+    }
+
+    static void endEditing(long window) {
+        MESSAGE.invokeVoid(new Object[]{new Pointer(window), selector("resignKeyWindow")});
     }
 
     static boolean dockVisible() {
@@ -26,7 +30,7 @@ final class MacWindows {
     }
 
     /** Verify the AppKit attribute only. ScreenCaptureKit may ignore it. */
-    static boolean limitCapture(boolean limit) {
+    public static boolean limitCapture(boolean limit) {
         long desired = limit ? 0L : 1L; // NSWindowSharingNone / ReadOnly
         Pointer windows = MESSAGE.invokePointer(new Object[]{APP, selector("windows")});
         if (windows == null) return false;

@@ -1,4 +1,4 @@
-package overlay;
+package overlay.view;
 
 import static org.junit.Assert.assertEquals;
 

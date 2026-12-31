@@ -1,53 +1,36 @@
 package overlay;
 
 import javafx.application.Application;
-import javafx.scene.Group;
-import javafx.scene.Scene;
-import javafx.scene.input.KeyCode;
-import javafx.scene.input.KeyCodeCombination;
-import javafx.scene.paint.Color;
 import javafx.stage.Popup;
-import javafx.stage.Screen;
 import javafx.stage.Stage;
-import javafx.stage.StageStyle;
 import naqalBuddy.configuration.Config;
-import naqalBuddy.services.api.BaseReq;
+import overlay.controller.OnboardingController;
+import overlay.controller.OverlayController;
+import overlay.controller.WindowController;
+import overlay.model.OverlayModel;
+import overlay.model.OverlayPreferences;
+import overlay.platform.ScreenCapture;
+import overlay.service.AnswerService;
+import overlay.service.RequirementsService;
+import overlay.view.OverlayView;
 
+/** Creates the MVC components once for the lifetime of the overlay. */
 public final class NaqalApplication extends Application {
     @Override
     public void start(Stage stage) {
+        boolean mac = ScreenCapture.IS_MAC;
+        var preferences = OverlayPreferences.USER;
+        boolean showDock = !mac || preferences.showDock();
+        var model = new OverlayModel(String.valueOf(new Config().getModelName()), showDock);
+        var view = new OverlayView(model, mac);
         var panel = new Popup();
-        var overlay = new Overlay(stage, panel, String.valueOf(new Config().getModelName()), question -> {
-            var response = new BaseReq().getResponseFromLLM(question);
-            return response.get("success") instanceof String answer ? answer : null;
-        }, new ScreenAnswer());
-        showOverlay(stage, panel, overlay);
-    }
-
-    static void showOverlay(Stage stage, Popup panel, Overlay overlay) {
-        // The owner routes keyboard events to the popup only when Naqal has focus.
-        stage.initStyle(StageStyle.TRANSPARENT);
-        stage.setTitle("Naqal");
-        stage.setAlwaysOnTop(true);
-        stage.setResizable(false);
-        var owner = new Scene(new Group(), 1, 1, Color.TRANSPARENT);
-        owner.getAccelerators().put(new KeyCodeCombination(KeyCode.ESCAPE),
-                overlay::minimize);
-        stage.setScene(owner);
-
-        // OpenJFX implements Popup as a nonactivating NSPanel on macOS.
-        panel.setAutoHide(false);
-        panel.setHideOnEscape(false);
-        panel.setAnchorLocation(Popup.AnchorLocation.WINDOW_TOP_LEFT);
-        overlay.getStylesheets().add(NaqalApplication.class.getResource("overlay.css").toExternalForm());
-        panel.getContent().add(overlay);
-        var bounds = Screen.getPrimary().getVisualBounds();
-        stage.show();
-        panel.show(stage, bounds.getMinX() + (bounds.getWidth() - overlay.getPrefWidth()) / 2,
-                bounds.getMinY() + 60);
-        stage.iconifiedProperty().addListener((property, wasMinimized, minimized) -> {
-            if (minimized) panel.hide();
-            else panel.show(stage, panel.getAnchorX(), panel.getAnchorY());
+        var requests = new OverlayController(model, view, panel, new AnswerService(), new ScreenCapture());
+        var onboarding = new OnboardingController(view, new RequirementsService(), preferences);
+        onboarding.showIfNeeded(mac);
+        stage.setOnHidden(event -> {
+            onboarding.cancel();
+            requests.cancel();
         });
+        new WindowController(stage, panel, model, view).show();
     }
 }

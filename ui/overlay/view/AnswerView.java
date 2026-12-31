@@ -1,4 +1,4 @@
-package overlay;
+package overlay.view;
 
 import java.util.regex.Pattern;
 import javafx.animation.PauseTransition;
@@ -36,6 +36,14 @@ final class AnswerView extends ScrollPane {
         setVisible(false);
     }
 
+    void setStatus(String message) {
+        Label status = new Label(message);
+        status.getStyleClass().add("prose");
+        blocks.getChildren().setAll(status);
+        setVisible(true);
+        resizeContent();
+    }
+
     void setAnswer(String value) {
         blocks.getChildren().clear();
         setVisible(!value.isEmpty());
@@ -51,6 +59,10 @@ final class AnswerView extends ScrollPane {
         }
         if (start == 0 && RAW_CODE.matcher(text).find()) code("", text);
         else prose(text.substring(start));
+        resizeContent();
+    }
+
+    private void resizeContent() {
         applyCss();
         setPrefViewportHeight(Math.min(310, Math.ceil(blocks.prefHeight(415)) + 4));
         setVvalue(0);
@@ -62,10 +74,6 @@ final class AnswerView extends ScrollPane {
         label.setWrapText(true);
         label.setMinWidth(0);
         label.getStyleClass().add("prose");
-        if (value.equals("Thinking…") || value.equals("Reading screen…")) {
-            blocks.getChildren().add(label);
-            return;
-        }
         Button copy = copyButton(value.strip());
         copy.setAccessibleText("Copy answer");
         HBox row = new HBox(6, label, copy);

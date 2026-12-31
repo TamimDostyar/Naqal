@@ -1,4 +1,4 @@
-package overlay;
+package overlay.platform;
 
 import static org.junit.Assert.assertEquals;
 import java.util.List;
@@ -12,17 +12,17 @@ public class DisplaySelectionTest {
 
     @Test
     public void followsBrowserOnSecondaryDisplay() {
-        assertEquals(left, ScreenAnswer.displayFor(new Rectangle2D(-1600, 20, 1200, 800), displays));
+        assertEquals(left, ScreenCapture.displayFor(new Rectangle2D(-1600, 20, 1200, 800), displays));
     }
 
     @Test
     public void picksLargestVisiblePartOfSpanningWindow() {
-        assertEquals(primary, ScreenAnswer.displayFor(new Rectangle2D(-250, 50, 1200, 800), displays));
-        assertEquals(left, ScreenAnswer.displayFor(new Rectangle2D(-900, 50, 1200, 800), displays));
+        assertEquals(primary, ScreenCapture.displayFor(new Rectangle2D(-250, 50, 1200, 800), displays));
+        assertEquals(left, ScreenCapture.displayFor(new Rectangle2D(-900, 50, 1200, 800), displays));
     }
 
     @Test(expected = IllegalStateException.class)
     public void refusesToGuessWhenWindowIsOffScreen() {
-        ScreenAnswer.displayFor(new Rectangle2D(2000, -900, 800, 600), displays);
+        ScreenCapture.displayFor(new Rectangle2D(2000, -900, 800, 600), displays);
     }
 }

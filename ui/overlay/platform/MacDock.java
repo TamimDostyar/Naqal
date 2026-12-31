@@ -1,14 +1,14 @@
-package overlay;
+package overlay.platform;
 
 import java.util.function.Consumer;
 import javafx.animation.PauseTransition;
 import javafx.util.Duration;
 
 /** AppKit activation policy for the current application. Call on the JavaFX thread. */
-final class MacDock {
+public final class MacDock {
     private final PauseTransition verify = new PauseTransition(Duration.millis(300));
 
-    void apply(boolean requested, Consumer<Boolean> complete) {
+    public void apply(boolean requested, Consumer<Boolean> complete) {
         verify.stop();
         reconcile(requested, 4, complete);
     }

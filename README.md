@@ -6,6 +6,14 @@ Naqal is a lightweight Java application for getting answers locally using GGUF l
 
 Run `mvn compile javafx:run` from the project root. The JavaFX classes and stylesheet live in [ui/overlay](ui/overlay). Drag the header to move Naqal. Press Enter to send a text question to the configured model server. Use the stop button to cancel or press Escape while Naqal has focus to minimize it.
 
+### First launch
+
+Select **Test system and requirements** to check settings, the base skill, local router access, text model registration, vision image support and macOS screen recording permission. This test runs without capturing your screen, sending an inference request or downloading models.
+
+After a successful check, Naqal saves completion in your local Java preferences and skips onboarding on later launches. Choose **Open Naqal** to continue. If a check fails, correct the reported issue and select **Test again**. **Not now** opens the overlay for this session and leaves onboarding available next time.
+
+### Overlay controls
+
 On macOS, **Show in Dock** defaults to off. The Maven launcher reads your saved choice before JavaFX starts. Turn it on to show Naqal in the Dock and Command-Tab switcher. For IDE launches, use `overlay.Launcher` as the main class. The minus button collapses the overlay to its header while the Dock icon is hidden. Press the same button to expand it. The overlay remains visible, and the setting does not affect Activity Monitor, recording indicators or screen sharing.
 
 **Limit capture** starts on for each macOS session. Naqal requests the legacy AppKit window sharing restriction for its own windows when the overlay appears and after Dock changes. The switch controls this request independently of Dock visibility. Modern screen recorders can ignore it. For private material, share only the intended tab or window and check a test recording first.
@@ -14,7 +22,9 @@ Adjust **Opacity** from 25% to 96% to see more or less of the desktop through th
 
 Click **Answer screen** to capture the entire display containing most of the frontmost normal window outside Naqal on macOS, including other visible apps. On other platforms, capture follows the display containing most of the overlay. Naqal briefly disappears, sends one in-memory PNG to the configured vision endpoint, then sends the transcription to the text model and displays the answer. No typing is needed. Check the endpoint in `settings/settings.json` before capturing sensitive information. On macOS, allow screen recording for the launching app if prompted, then restart it if required.
 
-On macOS, the controls live in a nonactivating JavaFX popup. Clicking **Answer screen**, dragging the header, or receiving a reply should leave the current browser field active. Click the question field to give Naqal keyboard focus. Launching or restoring the app can still activate it.
+On macOS, the controls live in a nonactivating JavaFX popup. Clicking **Answer screen**, dragging the header, or receiving a reply should leave the current browser field active. Click the question field to edit while the browser stays frontmost. While the green border is visible, typing goes to the panel. Enter sends the question and Escape ends editing. Launching or restoring the app can still activate it.
+
+The macOS prompt uses JavaFX 21’s internal Glass window API. Maven passes the required module export. For a modular JavaFX launch from an IDE, add `--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED` to the VM options.
 
 To check focus, place the caret in a blank browser text field, click **Clear** in Naqal, and type a few characters. They should appear in the browser. Repeat with **Answer screen** on a display containing only test data.
 
@@ -35,6 +45,20 @@ The overlay opens without downloading models. It requires a running model server
 - Maven
 - llama.cpp with router support
 - Network access for the initial model download
+
+## Frontend structure
+
+[NaqalApplication](ui/overlay/NaqalApplication.java) creates the model, view and controllers. All frontend classes live under `ui/overlay`.
+
+| Package | Responsibility |
+| --- | --- |
+| [model](ui/overlay/model) | `OverlayModel` tracks the draft, answer, request phase and window settings. `OverlayPreferences` saves Dock visibility. |
+| [view](ui/overlay/view) | `OverlayView` composes the header, answer, composer and settings. The stylesheet and syntax highlighter live here. |
+| [controller](ui/overlay/controller) | `OverlayController` handles questions, screenshots and cancellation. `WindowController` handles dragging, focus, minimize and macOS settings. |
+| [service](ui/overlay/service) | `AnswerService` calls the existing text and vision clients on a worker thread. |
+| [platform](ui/overlay/platform) | `ScreenCapture` reads the display. The macOS classes handle native window behavior. |
+
+When you click **Answer screen**, the controller hides the popup briefly and captures the image on the JavaFX thread. While the worker runs, the model moves from reading to thinking. The view observes these changes and displays the final answer.
 
 ## Architecture
 
@@ -190,3 +214,7 @@ These measurements represent individual development tests and are not standardiz
 - Limited validation of generated code and answer completeness.
 - Increased latency on devices with limited available memory.
 - Dependency on a locally configured llama.cpp server.
+
+## Credits
+
+[Wizard icon](https://www.flaticon.com/free-icon/wizard_477103) by Magnific on Flaticon.

@@ -16,7 +16,6 @@
     -fx-font-weight: bold;
     -fx-graphic-text-gap: 9;
 }
-#title SVGPath { -fx-fill: #83efce; }
 #model {
     -fx-background-color: #283c3c;
     -fx-text-fill: #9eead5;
@@ -41,6 +40,7 @@
     -fx-background-radius: 14;
     -fx-padding: 7;
 }
+#composer:editing { -fx-border-color: #83efce; }
 #send {
     -fx-background-color: #83efce;
     -fx-min-width: 35;
@@ -58,7 +58,7 @@
 }
 .text-field { -fx-padding: 4 7; }
 
-#capture {
+#capture, #test-system {
     -fx-background-color: #83efce;
     -fx-text-fill: #102820;
     -fx-font-weight: bold;
@@ -67,8 +67,8 @@
     -fx-padding: 12;
 }
 #capture SVGPath { -fx-stroke: #102820; }
-#capture:hover { -fx-background-color: #afffe6; }
-#capture:pressed { -fx-background-color: #68cfaf; }
+#capture:hover, #test-system:hover { -fx-background-color: #afffe6; }
+#capture:pressed, #test-system:pressed { -fx-background-color: #68cfaf; }
 #footer { -fx-padding: 0 4; }
 #footer .label { -fx-font-size: 12px; -fx-text-fill: #e1e8f2; }
 .slider .track { -fx-background-color: rgba(255,255,255,0.34); -fx-pref-height: 4; }
@@ -128,3 +128,13 @@
 
 #privacy { -fx-padding: 0 0 0 0; }
 #privacy .label { -fx-text-fill: #e1e8f2; -fx-font-size: 12px; }
+
+#onboarding {
+    -fx-padding: 18 16 8;
+    -fx-background-color: rgba(7,12,20,0.68);
+    -fx-background-radius: 15;
+}
+#onboarding .label { -fx-text-fill: #d7e0ec; -fx-line-spacing: 3; }
+#onboarding #setup-title { -fx-font-size: 20px; -fx-font-weight: bold; -fx-text-fill: #ffffff; }
+#onboarding .progress-indicator { -fx-progress-color: #83efce; }
+#skip-setup { -fx-text-fill: #c3d0df; -fx-font-size: 13px; }

@@ -1,4 +1,4 @@
-package overlay;
+package overlay.platform;
 
 import com.sun.jna.Library;
 import com.sun.jna.Native;

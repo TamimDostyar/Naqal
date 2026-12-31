@@ -1,0 +1,39 @@
+package overlay.view;
+
+import javafx.css.PseudoClass;
+import javafx.geometry.Pos;
+import javafx.scene.control.Button;
+import javafx.scene.control.TextField;
+import javafx.scene.layout.HBox;
+import javafx.scene.layout.Priority;
+import overlay.model.OverlayModel;
+
+public final class ComposerView extends HBox {
+    private final TextField prompt = new TextField();
+    private final Button send = new IconButton("Send question", "M1 8 L8 1 L15 8 M8 1 V16");
+    private final Button stop = new IconButton("Stop request", "M1 1 H12 V12 H1 Z");
+
+    ComposerView(OverlayModel model) {
+        super(6);
+        setId("composer");
+        setAlignment(Pos.CENTER_LEFT);
+        prompt.setPromptText("Ask Naqal anything…");
+        prompt.setAccessibleText("Question");
+        prompt.textProperty().bindBidirectional(model.promptProperty());
+        prompt.focusedProperty().addListener((property, old, focused) ->
+                pseudoClassStateChanged(PseudoClass.getPseudoClass("editing"), focused));
+        HBox.setHgrow(prompt, Priority.ALWAYS);
+
+        send.setId("send");
+        send.disableProperty().bind(prompt.textProperty().map(String::isBlank));
+        send.visibleProperty().bind(model.busyProperty().not());
+        send.managedProperty().bind(send.visibleProperty());
+        stop.visibleProperty().bind(model.busyProperty());
+        stop.managedProperty().bind(stop.visibleProperty());
+        getChildren().addAll(prompt, send, stop);
+    }
+
+    public TextField prompt() { return prompt; }
+    public Button sendButton() { return send; }
+    public Button stopButton() { return stop; }
+}
