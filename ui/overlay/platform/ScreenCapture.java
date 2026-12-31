@@ -65,7 +65,8 @@ public class ScreenCapture {
             target = new Rectangle2D(panel.getX(), panel.getY(), panel.getWidth(), panel.getHeight());
         }
         var displays = Screen.getScreens().stream().map(Screen::getBounds).toList();
-        var image = new Robot().getScreenCapture(null, displayFor(target, displays), true);
+        // Preserve native Retina pixels for small editor text and punctuation.
+        var image = new Robot().getScreenCapture(null, displayFor(target, displays), !IS_MAC);
         int width = (int) image.getWidth();
         int height = (int) image.getHeight();
         int[] pixels = new int[width * height];

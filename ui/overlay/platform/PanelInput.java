@@ -1,6 +1,10 @@
 package overlay.platform;
 
 import com.sun.glass.ui.Window;
+import javafx.animation.KeyFrame;
+import javafx.animation.Timeline;
+import javafx.css.PseudoClass;
+import javafx.util.Duration;
 import javafx.event.ActionEvent;
 import javafx.scene.Parent;
 import javafx.scene.control.TextField;
@@ -22,7 +26,16 @@ public final class PanelInput {
      * @param field text field that should receive keyboard input
      */
     public PanelInput(Popup popup, Parent overlay, TextField field) {
+        var textPointer = PseudoClass.getPseudoClass("text-pointer");
+        // AppKit may reset the system cursor before JavaFX delivers mouse-enter.
+        // Keep the last outside shape and leave it unchanged throughout the hover.
+        var cursor = new Timeline(new KeyFrame(Duration.millis(60), event -> {
+            if (!overlay.isHover()) overlay.pseudoClassStateChanged(textPointer, MacWindows.hasTextCursor());
+        }));
+        cursor.setCycleCount(Timeline.INDEFINITE);
         popup.showingProperty().addListener((property, old, showing) -> {
+            if (showing) cursor.play();
+            else cursor.stop();
             if (!showing) {
                 release();
                 window = null;

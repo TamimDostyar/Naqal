@@ -36,33 +36,47 @@ public class Generative extends GenerativeSetup {
     }
 
     public HashMap<String, String> mergeVisionWithLLM(String input, String imageUrl, Runnable onTranscribed) {
+        return mergeVisionWithLLM(input, imageUrl, onTranscribed, "");
+    }
+
+    /** Prefer a complete native transcription when an editor and problem are both visible. */
+    public HashMap<String, String> mergeVisionWithLLM(String input, String imageUrl, Runnable onTranscribed,
+                                                     String screenText) {
         HashMap<String, String> output = new HashMap<>();
-
         try {
-            HashMap<String, Object> visionResponse =
-                    baseReq.getResponseFromVision("Transcribe the task, including any starter code. Do not answer.", imageUrl);
-
-            if (visionResponse.containsKey("failure")) {
-                output.put(
-                        "failure",
-                        "Vision model: " + visionResponse.get("failure")
-                );
-                return output;
+            String visionContent = CodingTask.fromScreenText(screenText);
+            if (visionContent.isEmpty()) {
+                var visionResponse = baseReq.getResponseFromVision(
+                        "Read the question pane first. Copy the task, definitions, examples and starter signature.",
+                        imageUrl);
+                if (visionResponse.containsKey("failure")) {
+                    output.put("failure", "Vision model: " + visionResponse.get("failure"));
+                    return output;
+                }
+                visionContent = cleanTranscript(visionResponse.get("success").toString());
+                String combined = CodingTask.combine(screenText, visionContent);
+                if (!combined.isEmpty()) visionContent = combined;
             }
-
-            String visionContent = cleanTranscript(visionResponse.get("success").toString());
             if (visionContent.isBlank() || visionContent.equals("NO_QUESTION")) {
                 output.put("failure", "No readable question");
                 return output;
             }
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            if (CodingTask.missingStatement(visionContent)) {
+                output.put("failure", "Missing problem statement");
+                return output;
+            }
             onTranscribed.run();
             boolean coding = CodingTask.matches(visionContent);
             QuizQuestion quiz = coding ? null : QuizQuestion.parse(visionContent);
-            String prompt = coding ? CodingTask.prompt(visionContent) : input + "\n\n" + visionContent;
-            var llmResponse = quiz == null
-                    ? baseReq.getResponseFromLLM(prompt)
-                    : baseReq.chooseAnswer(quiz.prompt());
+            HashMap<String, Object> llmResponse;
+            if (coding) {
+                llmResponse = solveCodingTask(visionContent);
+            } else if (quiz != null) {
+                llmResponse = baseReq.chooseAnswer(quiz.prompt());
+            } else {
+                llmResponse = baseReq.getResponseFromLLM(input + "\n\n" + visionContent);
+            }
 
             if (llmResponse.containsKey("failure")) {
                 output.put(
@@ -85,6 +99,21 @@ public class Generative extends GenerativeSetup {
         }
 
         return output;
+    }
+
+    private HashMap<String, Object> solveCodingTask(String transcript) throws InterruptedException {
+        String prompt = CodingTask.prompt(transcript);
+        var response = baseReq.solveCodingTask(prompt);
+        if (response.get("success") instanceof String reply && CodingTask.needsRevision(transcript, reply)) {
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            response = baseReq.solveCodingTask(prompt + "\n\nWrite the entire implementation now. "
+                    + "Include the original class and method signature. Test results alone are incomplete.");
+            if (response.get("success") instanceof String retry && CodingTask.needsRevision(transcript, retry)) {
+                response.remove("success");
+                response.put("failure", "Incomplete implementation");
+            }
+        }
+        return response;
     }
 
     static String cleanTranscript(String text) {

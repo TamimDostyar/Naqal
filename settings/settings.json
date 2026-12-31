@@ -1,9 +1,9 @@
 {
     "NaqalSettings": {
-        "modelName": "qwen7",
+        "modelName": "starta",
         "visionModel": "qwen-vision",
-        "modelRepo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
-        "modelFile": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
+        "modelRepo": "mradermacher/gemma-3-12b-it-heretic-i1-GGUF",
+        "modelFile": "gemma-3-12b-it-heretic.i1-IQ2_M.gguf",
         "url": "http://localhost:8080/v1/chat/completions",
         "stream": false,
         "context": 2048,

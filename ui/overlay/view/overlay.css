@@ -23,6 +23,7 @@
     -fx-font-size: 14px;
 }
 .overlay, .overlay * { -fx-cursor: default; }
+.overlay:text-pointer, .overlay:text-pointer * { -fx-cursor: text; }
 .overlay .label { -fx-text-fill: -ink; }
 
 /* Header and compact settings */

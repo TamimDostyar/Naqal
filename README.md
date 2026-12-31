@@ -49,7 +49,7 @@ Select the **moon** for dark mode or the **sun** for light mode. Naqal remembers
 
 **Answer screen** captures one image of the entire display, including other visible apps. On macOS, Naqal uses the display containing most of the active app’s window. On other platforms, it uses the display containing most of the overlay.
 
-Naqal sends the image to the configured vision endpoint and the resulting text to the language model. Check the endpoint in `settings/settings.json` and close sensitive content before capturing. On macOS, grant screen recording permission to the launching app if prompted.
+On macOS, Naqal first uses Apple Vision to read the screenshot locally at native display resolution. When it recognizes a Python exercise with a problem statement and method signature, it sends the extracted task directly to the text model. Otherwise, Naqal sends the image to the configured vision endpoint and the resulting text to the language model. Check the endpoint in `settings/settings.json` and close sensitive content before capturing. On macOS, grant screen recording permission to the launching app if prompted.
 
 **Screen recordings and shared displays can include Naqal.** The macOS **Limit capture** setting requests a window exclusion that some recorders ignore. **Show in Dock** only controls the Dock and app switcher.
 

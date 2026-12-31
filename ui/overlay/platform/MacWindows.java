@@ -3,6 +3,7 @@ package overlay.platform;
 import com.sun.jna.Function;
 import com.sun.jna.NativeLibrary;
 import com.sun.jna.Pointer;
+import com.sun.jna.Structure;
 
 /** AppKit calls for this process only. Use on the JavaFX application thread. */
 public final class MacWindows {
@@ -14,6 +15,26 @@ public final class MacWindows {
 
     private static Pointer selector(String name) {
         return OBJC.getFunction("sel_registerName").invokePointer(new Object[]{name});
+    }
+
+    @Structure.FieldOrder({"x", "y"})
+    public static class HotSpot extends Structure implements Structure.ByValue {
+        public double x;
+        public double y;
+    }
+
+    /** Sample on entry, before Glass replaces the cursor with the popup's own cursor. */
+    static boolean hasTextCursor() {
+        Pointer cursor = OBJC.getFunction("objc_getClass").invokePointer(new Object[]{"NSCursor"});
+        Pointer current = MESSAGE.invokePointer(new Object[]{cursor, selector("currentSystemCursor")});
+        if (current == null) return false;
+        Pointer beam = MESSAGE.invokePointer(new Object[]{cursor, selector("IBeamCursor")});
+        return beam != null && hotSpot(current).equals(hotSpot(beam));
+    }
+
+    private static javafx.geometry.Point2D hotSpot(Pointer cursor) {
+        HotSpot point = (HotSpot) MESSAGE.invoke(HotSpot.class, new Object[]{cursor, selector("hotSpot")});
+        return new javafx.geometry.Point2D(point.x, point.y);
     }
 
     static void endEditing(long window) {

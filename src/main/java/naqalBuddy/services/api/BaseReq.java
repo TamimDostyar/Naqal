@@ -63,6 +63,7 @@ public class BaseReq {
                 "stream", stream
             ));
 
+            if ("coding".equals(requestType)) body.put("temperature", 0.0);
             if ("vision".equals(requestType)) {
                 body.put("chat_template_kwargs", Map.of("enable_thinking", false));
                 body.put("reasoning_budget_tokens", configuration.getReasoning_budget_tokens());
@@ -139,6 +140,11 @@ public class BaseReq {
         );
     }
 
+    HashMap<String, Object> solveCodingTask(String task) {
+        return sendRequest("coding", configuration.getURL(), configuration.getModelName(),
+                CodingTask.INSTRUCTIONS, task, configuration.getMaxToken(), false);
+    }
+
     HashMap<String, Object> chooseAnswer(String question) {
         return sendRequest("quiz", configuration.getURL(), configuration.getModelName(),
                 "Answer this multiple-choice question. Output just one letter: A, B, C or D.",
@@ -158,9 +164,11 @@ public class BaseReq {
     ) {
         String visionPrompt = """
                 Extract the visible question or task and the information needed to answer it.
-                For programming problems, transcribe the problem, examples, constraints, editor
-                language and starter code including the exact class and function signature.
-                Input/output pairs are examples, not choices. Ignore line numbers, hints and tags.
+                For a programming problem, start with CODING TASK. Read the problem description
+                carefully, including every definition, exception, comparison rule and constraint.
+                Copy the language, class and exact method signature from the editor. Omit the
+                attempted method body and test runner output. Include the problem's input/output
+                examples as test cases for this single task. Ignore line numbers, hints and tags.
                 Only for an actual multiple-choice quiz, copy the question number, question and all labeled choices, one per line.
                 Ignore browser tabs, icons, navigation, scores and unrelated interface text.
                 Never reconstruct webpage markup or SVG icons. Copy code only if it is visibly
