@@ -2,6 +2,14 @@
 
 Naqal is a lightweight Java application for getting answers locally using GGUF language models. It combines a vision model for image transcription with a language model for reasoning and answer generation through llama.cpp.
 
+## Install on your Mac
+
+From the project root, run `./scripts/install-mac.sh` with Maven and a full JDK 21 or newer installed. This builds **Naqal.app** for your Mac on the Desktop. Double-click the wizard to launch it. The bundle includes Java and JavaFX. The llama.cpp server and models still run separately.
+
+The first install copies your settings and prompt into `~/Library/Application Support/Naqal/`. Edit `settings/settings.json` and `skills/baseSkill.md` there for the installed app. Quit Naqal and rerun the script to update it. Updates keep those files and move the previous bundle to the Trash.
+
+The installed app starts with **Show in Dock** enabled and remembers your choice independently of Maven launches. This build is intended for local use and is not notarized for distribution.
+
 ## JavaFX overlay
 
 Run `mvn compile javafx:run` from the project root. The JavaFX classes and stylesheet live in [ui/overlay](ui/overlay). Drag the header to move Naqal. Press Enter to send a text question to the configured model server. Use the stop button to cancel or press Escape while Naqal has focus to minimize it.
@@ -14,7 +22,7 @@ After a successful check, Naqal saves completion in your local Java preferences 
 
 ### Overlay controls
 
-On macOS, **Show in Dock** defaults to off. The Maven launcher reads your saved choice before JavaFX starts. Turn it on to show Naqal in the Dock and Command-Tab switcher. For IDE launches, use `overlay.Launcher` as the main class. The minus button collapses the overlay to its header while the Dock icon is hidden. Press the same button to expand it. The overlay remains visible, and the setting does not affect Activity Monitor, recording indicators or screen sharing.
+For macOS development launches, **Show in Dock** defaults to off. The Maven launcher reads your saved choice before JavaFX starts. Turn it on to show Naqal in the Dock and Command-Tab switcher. For IDE launches, use `overlay.Launcher` as the main class. The minus button collapses the overlay to its header while the Dock icon is hidden. Press the same button to expand it. The overlay remains visible, and the setting does not affect Activity Monitor, recording indicators or screen sharing.
 
 **Limit capture** starts on for each macOS session. Naqal requests the legacy AppKit window sharing restriction for its own windows when the overlay appears and after Dock changes. The switch controls this request independently of Dock visibility. Modern screen recorders can ignore it. For private material, share only the intended tab or window and check a test recording first.
 

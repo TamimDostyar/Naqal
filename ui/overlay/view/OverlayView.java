@@ -1,5 +1,7 @@
 package overlay.view;
 
+import java.util.List;
+import javafx.css.PseudoClass;
 import javafx.scene.control.Button;
 import javafx.scene.image.Image;
 import javafx.scene.layout.VBox;
@@ -7,6 +9,7 @@ import overlay.model.OverlayModel;
 
 /** The popup content. Window and request actions are wired by the controllers. */
 public final class OverlayView extends VBox {
+    private static final PseudoClass DARK = PseudoClass.getPseudoClass("dark");
     public static final Image APP_ICON = new Image(OverlayView.class.getResource("wizard.png").toExternalForm());
 
     private final VBox body = new VBox();
@@ -32,8 +35,15 @@ public final class OverlayView extends VBox {
         capture.disableProperty().bind(model.busyProperty());
 
         var settings = new SettingsView(model, mac);
-        settings.opacityPercent().addListener((property, old, value) -> tint(value.doubleValue()));
-        tint(settings.opacityPercent().get());
+        for (var control : List.of(capture, settings)) {
+            control.visibleProperty().bind(model.workingProperty().not());
+            control.managedProperty().bind(control.visibleProperty());
+        }
+        var opacity = settings.opacityPercent();
+        var dark = model.darkModeProperty();
+        opacity.addListener((property, old, value) -> tint(value.doubleValue(), dark.get()));
+        dark.addListener((property, old, value) -> tint(opacity.get(), value));
+        tint(opacity.get(), dark.get());
         workspace = new VBox(12, answer, capture, composer, settings);
         body.getChildren().add(workspace);
         body.visibleProperty().bind(model.collapsedProperty().not());
@@ -60,14 +70,21 @@ public final class OverlayView extends VBox {
     private void render(OverlayModel model) {
         switch (model.phaseProperty().get()) {
             case IDLE -> answer.setAnswer(model.answerProperty().get());
-            case READING -> answer.setStatus("Reading screen…");
-            case THINKING -> answer.setStatus("Thinking…");
+            case READING, THINKING -> answer.setAnswer("");
             case CAPTURING -> { /* Keep the panel size stable while it is transparent. */ }
         }
     }
 
-    private void tint(double percent) {
-        setStyle("-fx-background-color: rgba(15, 20, 30, " + percent / 100 + ");");
+    private void tint(double percent, boolean dark) {
+        pseudoClassStateChanged(DARK, dark);
+        double alpha = percent / 100;
+        // Small labels need a little more backing as the desktop shows through.
+        double frost = Math.max(0.18, (0.84 - alpha) / (1 - alpha));
+        String start = dark ? "32, 47, 73" : "215, 230, 250";
+        String end = dark ? "10, 16, 28" : "255, 255, 255";
+        setStyle("-surface-start: rgba(" + start + ", " + alpha + ");"
+                + "-surface-end: rgba(" + end + ", " + alpha + ");"
+                + "-frost: rgba(" + end + ", " + frost + ");");
     }
 
     public HeaderView header() { return header; }

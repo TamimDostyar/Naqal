@@ -19,6 +19,8 @@ public final class OverlayModel {
     private final ReadOnlyStringWrapper answer = new ReadOnlyStringWrapper("");
     private final ReadOnlyObjectWrapper<Phase> phase = new ReadOnlyObjectWrapper<>(Phase.IDLE);
     private final BooleanBinding busy = phase.isNotEqualTo(Phase.IDLE);
+    private final BooleanProperty darkMode = new SimpleBooleanProperty();
+    private final BooleanBinding working = phase.isEqualTo(Phase.READING).or(phase.isEqualTo(Phase.THINKING));
     private final BooleanProperty collapsed = new SimpleBooleanProperty();
     private final BooleanProperty showDock = new SimpleBooleanProperty();
     private final BooleanProperty limitCapture = new SimpleBooleanProperty(true);
@@ -34,6 +36,8 @@ public final class OverlayModel {
     public ReadOnlyStringProperty answerProperty() { return answer.getReadOnlyProperty(); }
     public ReadOnlyObjectProperty<Phase> phaseProperty() { return phase.getReadOnlyProperty(); }
     public BooleanBinding busyProperty() { return busy; }
+    public BooleanBinding workingProperty() { return working; }
+    public BooleanProperty darkModeProperty() { return darkMode; }
     public BooleanProperty collapsedProperty() { return collapsed; }
     public BooleanProperty showDockProperty() { return showDock; }
     public BooleanProperty limitCaptureProperty() { return limitCapture; }

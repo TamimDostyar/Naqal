@@ -36,14 +36,6 @@ final class AnswerView extends ScrollPane {
         setVisible(false);
     }
 
-    void setStatus(String message) {
-        Label status = new Label(message);
-        status.getStyleClass().add("prose");
-        blocks.getChildren().setAll(status);
-        setVisible(true);
-        resizeContent();
-    }
-
     void setAnswer(String value) {
         blocks.getChildren().clear();
         setVisible(!value.isEmpty());
@@ -57,7 +49,7 @@ final class AnswerView extends ScrollPane {
             code(language, fences.group(3).replaceFirst("\\n\\z", ""));
             start = fences.end();
         }
-        if (start == 0 && RAW_CODE.matcher(text).find()) code("", text);
+        if (start == 0 && RAW_CODE.matcher(text).lookingAt()) code("", text);
         else prose(text.substring(start));
         resizeContent();
     }
@@ -70,8 +62,14 @@ final class AnswerView extends ScrollPane {
 
     private void prose(String value) {
         if (value.isBlank()) return;
-        Label label = new Label(value.strip());
-        label.setWrapText(true);
+        TextFlow label = new TextFlow();
+        label.setLineSpacing(4);
+        AnswerMarkdown.render(value.strip(), (content, style) -> {
+            Text span = new Text(content);
+            span.getStyleClass().add(style);
+            if (style.equals("inline-code")) span.setStyle("-fx-font-family: " + FONT + ";");
+            label.getChildren().add(span);
+        });
         label.setMinWidth(0);
         label.getStyleClass().add("prose");
         Button copy = copyButton(value.strip());
@@ -90,7 +88,10 @@ final class AnswerView extends ScrollPane {
         HBox header = new HBox(8, tag, space, copyButton(source));
         header.setAlignment(Pos.CENTER_LEFT);
         TextFlow flow = new TextFlow();
-        flow.setStyle("-fx-font-family: " + FONT + ";");
+        // Fit common method signatures without shrinking short snippets.
+        int columns = source.lines().mapToInt(String::length).max().orElse(0);
+        double size = columns > 46 ? 12.5 : 14;
+        flow.setStyle("-fx-font-family: " + FONT + "; -fx-font-size: " + size + "px;");
         flow.setLineSpacing(4);
         flow.setMinWidth(0);
         Syntax.highlight(source, (token, style) -> {

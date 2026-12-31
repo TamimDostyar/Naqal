@@ -7,6 +7,8 @@ import java.util.prefs.Preferences;
 public final class OverlayPreferences {
     public static final OverlayPreferences USER = new OverlayPreferences(Preferences.userRoot().node("/overlay"));
     private static final String SETUP_COMPLETE = "naqalSetupComplete";
+    private static final boolean INSTALLED = System.getProperty("jpackage.app-path") != null;
+    private static final String DOCK_KEY = INSTALLED ? "installedShowDock" : "showDock";
     private final Preferences store;
 
     public OverlayPreferences(Preferences store) {
@@ -27,11 +29,19 @@ public final class OverlayPreferences {
         }
     }
 
+    public boolean darkMode() {
+        return store.getBoolean("darkMode", false);
+    }
+
+    public void saveDarkMode(boolean enabled) {
+        store.putBoolean("darkMode", enabled);
+    }
+
     public boolean showDock() {
-        return store.getBoolean("showDock", false);
+        return store.getBoolean(DOCK_KEY, INSTALLED);
     }
 
     public void saveDock(boolean visible) {
-        store.putBoolean("showDock", visible);
+        store.putBoolean(DOCK_KEY, visible);
     }
 }

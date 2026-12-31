@@ -13,11 +13,14 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 public class Base {
     
     /**
-     * Returns the application's absolute working-directory root.
+     * Returns the root for settings and skills in development or the installed macOS app.
      *
      * @return the normalized root directory followed by a path separator
      */
     public String rootDir(){
+        if (System.getProperty("jpackage.app-path") != null) {
+            return Paths.get(System.getProperty("user.home"), "Library", "Application Support", "Naqal") + "/";
+        }
         return Paths.get(".").toAbsolutePath().normalize().toString() + "/";
     }
     /**

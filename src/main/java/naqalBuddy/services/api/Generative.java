@@ -40,7 +40,7 @@ public class Generative extends GenerativeSetup {
 
         try {
             HashMap<String, Object> visionResponse =
-                    baseReq.getResponseFromVision("Extract the question and choices. Do not answer.", imageUrl);
+                    baseReq.getResponseFromVision("Transcribe the task, including any starter code. Do not answer.", imageUrl);
 
             if (visionResponse.containsKey("failure")) {
                 output.put(
@@ -57,9 +57,11 @@ public class Generative extends GenerativeSetup {
             }
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
             onTranscribed.run();
-            QuizQuestion quiz = QuizQuestion.parse(visionContent);
+            boolean coding = CodingTask.matches(visionContent);
+            QuizQuestion quiz = coding ? null : QuizQuestion.parse(visionContent);
+            String prompt = coding ? CodingTask.prompt(visionContent) : input + "\n\n" + visionContent;
             var llmResponse = quiz == null
-                    ? baseReq.getResponseFromLLM(input + "\n\n" + visionContent)
+                    ? baseReq.getResponseFromLLM(prompt)
                     : baseReq.chooseAnswer(quiz.prompt());
 
             if (llmResponse.containsKey("failure")) {

@@ -65,6 +65,10 @@ public final class WindowController {
 
     private void connectHeader() {
         var header = view.header();
+        header.themeButton().setOnAction(event -> {
+            var dark = model.darkModeProperty();
+            dark.set(!dark.get());
+        });
         header.closeButton().setOnAction(event -> stage.close());
         header.minimizeButton().setOnAction(event -> minimize());
         header.grip().setOnMousePressed(event -> {

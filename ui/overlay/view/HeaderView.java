@@ -4,12 +4,18 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.shape.SVGPath;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import javafx.scene.image.ImageView;
 import overlay.model.OverlayModel;
 
 public final class HeaderView extends HBox {
+    private static final String MOON = "M8 1 A7 7 0 1 0 15 8 A6 6 0 0 1 8 1 Z";
+    private static final String SUN = "M12 8 A4 4 0 1 1 4 8 A4 4 0 1 1 12 8 "
+            + "M8 0 V1.5 M8 14.5 V16 M0 8 H1.5 M14.5 8 H16 "
+            + "M2.3 2.3 l1 1 M12.7 12.7 l1 1 M2.3 13.7 l1 -1 M12.7 3.3 l1 -1";
+    private final Button theme = new IconButton("Switch to dark mode", MOON);
     private final HBox grip = new HBox(10);
     private final Button clear = new IconButton("Clear", "M1 6 L6 11 L1 16 M6 11 H12 A5 5 0 0 0 12 1 H8");
     private final Button minimize = new IconButton("Minimize", "M0 6 H12");
@@ -40,10 +46,18 @@ public final class HeaderView extends HBox {
             dock.selectedProperty().bindBidirectional(model.showDockProperty());
             getChildren().add(dock);
         }
-        getChildren().addAll(clear, minimize, close);
+        theme.setId("theme");
+        model.darkModeProperty().addListener((property, old, dark) -> updateThemeButton(dark));
+        updateThemeButton(model.darkModeProperty().get());
+        getChildren().addAll(theme, clear, minimize, close);
         model.showDockProperty().addListener(observable -> updateMinimize(model));
         model.collapsedProperty().addListener(observable -> updateMinimize(model));
         updateMinimize(model);
+    }
+
+    private void updateThemeButton(boolean dark) {
+        theme.setAccessibleText(dark ? "Switch to light mode" : "Switch to dark mode");
+        ((SVGPath) theme.getGraphic()).setContent(dark ? SUN : MOON);
     }
 
     private void updateMinimize(OverlayModel model) {
@@ -54,6 +68,7 @@ public final class HeaderView extends HBox {
     }
 
     public HBox grip() { return grip; }
+    public Button themeButton() { return theme; }
     public Button clearButton() { return clear; }
     public Button minimizeButton() { return minimize; }
     public Button closeButton() { return close; }

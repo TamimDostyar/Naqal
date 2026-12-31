@@ -22,7 +22,7 @@ public final class PanelInput {
             }
         });
         overlay.addEventFilter(MouseEvent.MOUSE_PRESSED, event -> {
-            if (field.getScene() == null || !field.contains(field.sceneToLocal(event.getSceneX(), event.getSceneY()))) {
+            if (!field.isVisible() || field.getScene() == null || !field.contains(field.sceneToLocal(event.getSceneX(), event.getSceneY()))) {
                 release();
                 return;
             }

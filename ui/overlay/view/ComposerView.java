@@ -3,6 +3,7 @@ package overlay.view;
 import javafx.css.PseudoClass;
 import javafx.geometry.Pos;
 import javafx.scene.control.Button;
+import javafx.scene.control.Label;
 import javafx.scene.control.TextField;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -26,11 +27,23 @@ public final class ComposerView extends HBox {
 
         send.setId("send");
         send.disableProperty().bind(prompt.textProperty().map(String::isBlank));
-        send.visibleProperty().bind(model.busyProperty().not());
+        send.visibleProperty().bind(model.workingProperty().not());
         send.managedProperty().bind(send.visibleProperty());
-        stop.visibleProperty().bind(model.busyProperty());
+        stop.visibleProperty().bind(model.workingProperty());
         stop.managedProperty().bind(stop.visibleProperty());
-        getChildren().addAll(prompt, send, stop);
+        stop.setId("stop");
+        stop.setText("Stop");
+        Label status = new Label();
+        status.setId("request-status");
+        status.textProperty().bind(model.phaseProperty().map(phase ->
+                phase == OverlayModel.Phase.THINKING ? "Thinking…" : "Reading screen…"));
+        status.visibleProperty().bind(model.workingProperty());
+        status.managedProperty().bind(status.visibleProperty());
+        status.setMaxWidth(Double.MAX_VALUE);
+        HBox.setHgrow(status, Priority.ALWAYS);
+        prompt.visibleProperty().bind(model.workingProperty().not());
+        prompt.managedProperty().bind(prompt.visibleProperty());
+        getChildren().addAll(prompt, send, status, stop);
     }
 
     public TextField prompt() { return prompt; }

@@ -5,6 +5,7 @@ import java.net.ConnectException;
 import java.net.http.HttpTimeoutException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import naqalBuddy.Base.Base;
 import naqalBuddy.configuration.Config;
 import naqalBuddy.services.downloader.FetchReq;
 import overlay.platform.ScreenCapture;
@@ -17,9 +18,9 @@ public class RequirementsService {
                 || !(config.getMaxToken() instanceof Number context) || context.intValue() <= 0) {
             throw new IOException("Check modelName, visionModel, url and context in settings/settings.json.");
         }
-        Path skill = Path.of("skills", "baseSkill.md");
+        Path skill = Path.of(new Base().skillDir(), "baseSkill.md");
         if (!Files.isReadable(skill) || Files.readString(skill).isBlank()) {
-            throw new IOException("Restore skills/baseSkill.md and run Naqal from the project folder.");
+            throw new IOException("Restore the skill file at " + skill + ".");
         }
 
         try {

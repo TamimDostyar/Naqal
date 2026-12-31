@@ -22,6 +22,8 @@ public final class NaqalApplication extends Application {
         var preferences = OverlayPreferences.USER;
         boolean showDock = !mac || preferences.showDock();
         var model = new OverlayModel(String.valueOf(new Config().getModelName()), showDock);
+        model.darkModeProperty().set(preferences.darkMode());
+        model.darkModeProperty().addListener((property, old, dark) -> preferences.saveDarkMode(dark));
         var view = new OverlayView(model, mac);
         var panel = new Popup();
         var requests = new OverlayController(model, view, panel, new AnswerService(), new ScreenCapture());

@@ -158,7 +158,10 @@ public class BaseReq {
     ) {
         String visionPrompt = """
                 Extract the visible question or task and the information needed to answer it.
-                For a quiz, copy the question number, question and all labeled choices, one per line.
+                For programming problems, transcribe the problem, examples, constraints, editor
+                language and starter code including the exact class and function signature.
+                Input/output pairs are examples, not choices. Ignore line numbers, hints and tags.
+                Only for an actual multiple-choice quiz, copy the question number, question and all labeled choices, one per line.
                 Ignore browser tabs, icons, navigation, scores and unrelated interface text.
                 Never reconstruct webpage markup or SVG icons. Copy code only if it is visibly
                 part of the task, preserving its indentation. Do not solve or repeat the task.
