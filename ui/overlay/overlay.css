@@ -1,0 +1,130 @@
+.overlay {
+    -fx-base: #191c24;
+    -fx-background-radius: 20;
+    -fx-border-radius: 20;
+    -fx-border-color: rgba(255,255,255,0.26);
+    -fx-padding: 13 16 14;
+    -fx-font-size: 14px;
+    -fx-accent: #77e2c0;
+}
+/* Include text-field skin nodes and dynamically rendered answer controls. */
+.overlay, .overlay * { -fx-cursor: default; }
+#grip { -fx-padding: 0 0 0 4; }
+#title {
+    -fx-text-fill: #f7f9ff;
+    -fx-font-size: 18px;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 9;
+}
+#title SVGPath { -fx-fill: #83efce; }
+#model {
+    -fx-background-color: #283c3c;
+    -fx-text-fill: #9eead5;
+    -fx-background-radius: 12;
+    -fx-padding: 3 9;
+    -fx-font-size: 12px;
+}
+.button {
+    -fx-background-color: transparent;
+    -fx-background-radius: 9;
+    -fx-min-width: 30;
+    -fx-min-height: 30;
+    -fx-padding: 0;
+}
+.button SVGPath { -fx-stroke: #c1c7d3; }
+.button:hover, .button:focused { -fx-background-color: #373e4a; }
+.button:focused { -fx-effect: dropshadow(gaussian, #72dfbc, 5, 0.35, 0, 0); }
+#composer {
+    -fx-background-color: rgba(5,9,17,0.46);
+    -fx-border-color: rgba(255,255,255,0.21);
+    -fx-border-radius: 14;
+    -fx-background-radius: 14;
+    -fx-padding: 7;
+}
+#send {
+    -fx-background-color: #83efce;
+    -fx-min-width: 35;
+    -fx-min-height: 35;
+}
+#send:hover { -fx-background-color: #afffe6; }
+#send:disabled { -fx-opacity: 0.58; }
+#send SVGPath { -fx-stroke: #102820; }
+.text-field {
+    -fx-background-color: transparent;
+    -fx-text-fill: #f4f6fb;
+    -fx-prompt-text-fill: #c0c8d6;
+    -fx-font-size: 15px;
+    -fx-highlight-fill: #32685e;
+}
+.text-field { -fx-padding: 4 7; }
+
+#capture {
+    -fx-background-color: #83efce;
+    -fx-text-fill: #102820;
+    -fx-font-weight: bold;
+    -fx-graphic-text-gap: 9;
+    -fx-background-radius: 12;
+    -fx-padding: 12;
+}
+#capture SVGPath { -fx-stroke: #102820; }
+#capture:hover { -fx-background-color: #afffe6; }
+#capture:pressed { -fx-background-color: #68cfaf; }
+#footer { -fx-padding: 0 4; }
+#footer .label { -fx-font-size: 12px; -fx-text-fill: #e1e8f2; }
+.slider .track { -fx-background-color: rgba(255,255,255,0.34); -fx-pref-height: 4; }
+.slider .thumb { -fx-background-color: #96f7d9; -fx-padding: 6; }
+.answer, .answer > .viewport { -fx-background-color: transparent; -fx-padding: 0; }
+.answer .scroll-bar { -fx-background-color: transparent; -fx-pref-width: 9; }
+.answer .scroll-bar .thumb { -fx-background-color: rgba(220,233,255,0.44); }
+.prose { -fx-text-fill: white; -fx-font-size: 15px; -fx-padding: 5 3; }
+.code {
+    -fx-background-color: rgba(6,10,20,0.62);
+    -fx-background-radius: 12;
+    -fx-padding: 9 14 14;
+}
+.language { -fx-text-fill: #c7d4e7; -fx-font-weight: bold; -fx-font-size: 12px; }
+.copy {
+    -fx-background-color: rgba(255,255,255,0.10);
+    -fx-text-fill: #bbffe9;
+    -fx-padding: 4 10;
+    -fx-min-height: 25;
+    -fx-min-width: 64;
+    -fx-font-size: 12px;
+}
+.copy:hover { -fx-background-color: rgba(131,239,206,0.23); }
+.token { -fx-fill: #e8efff; -fx-font-size: 14px; }
+.keyword { -fx-fill: #d9a6ff; }
+.function { -fx-fill: #83ceff; }
+.type { -fx-fill: #6af1da; }
+.number { -fx-fill: #ffbd85; }
+.string { -fx-fill: #b9ed94; }
+.comment { -fx-fill: #a1adc4; -fx-font-style: italic; }
+
+.switch {
+    -fx-background-color: transparent;
+    -fx-text-fill: #e1e8f2;
+    -fx-font-size: 12px;
+    -fx-graphic-text-gap: 6;
+    -fx-padding: 5 6;
+}
+.switch:hover { -fx-background-color: rgba(255,255,255,0.09); }
+.switch-track {
+    -fx-background-color: #657183;
+    -fx-background-radius: 10;
+    -fx-padding: 3;
+    -fx-pref-width: 28;
+    -fx-alignment: center-left;
+}
+.switch-thumb {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+    -fx-pref-width: 10;
+    -fx-pref-height: 10;
+    -fx-max-width: 10;
+    -fx-max-height: 10;
+}
+.switch:selected .switch-track { -fx-background-color: #83efce; -fx-alignment: center-right; }
+.switch:selected .switch-thumb { -fx-background-color: #102820; }
+
+#privacy { -fx-padding: 0 0 0 0; }
+#privacy .label { -fx-text-fill: #e1e8f2; -fx-font-size: 12px; }

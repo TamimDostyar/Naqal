@@ -4,6 +4,8 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.net.http.HttpTimeoutException;
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -25,7 +27,7 @@ public class BaseReq {
     private final Config configuration = new Config();
     private final String baseInput = systemFile.baseSkill();
 
-    private final HttpClient client = HttpClient.newHttpClient();
+    private final HttpClient client = HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(5)).build();
     private final ObjectMapper mapper = new ObjectMapper();
 
     /**
@@ -61,13 +63,14 @@ public class BaseReq {
                 "stream", stream
             ));
 
-            if (model.equals(configuration.getVisionModelName())) {
+            if ("vision".equals(requestType)) {
+                body.put("chat_template_kwargs", Map.of("enable_thinking", false));
                 body.put("reasoning_budget_tokens", configuration.getReasoning_budget_tokens());
-                body.put("max_tokens", configuration.getMaxToken());
                 body.put("temperature", configuration.getTemperature());
             }
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
                     .uri(URI.create(url.toString()))
+                    .timeout(Duration.ofSeconds(90))
                     .header("Content-Type", "application/json")
                     .POST(HttpRequest.BodyPublishers.ofString(
                             mapper.writeValueAsString(body)
@@ -83,7 +86,6 @@ public class BaseReq {
                     request,
                     HttpResponse.BodyHandlers.ofString()
             );
-            System.out.println("[Naqal] Raw response: " + response.body());
             System.out.println("[Naqal] " + requestType + " request returned HTTP "
                     + response.statusCode() + ".");
 
@@ -107,6 +109,8 @@ public class BaseReq {
                 output.put("failure", response.body());
             }
 
+        } catch (HttpTimeoutException e) {
+            output.put("failure", "Request timed out");
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
             output.put("failure", e.getMessage());
@@ -135,6 +139,12 @@ public class BaseReq {
         );
     }
 
+    HashMap<String, Object> chooseAnswer(String question) {
+        return sendRequest("quiz", configuration.getURL(), configuration.getModelName(),
+                "Answer this multiple-choice question. Output just one letter: A, B, C or D.",
+                question, 8, false);
+    }
+
     /**
      * Sends a question and image URL to the configured vision model.
      *
@@ -146,17 +156,14 @@ public class BaseReq {
             String input,
             String imageUrl
     ) {
-            String visionPrompt =
-                    "Scan the entire image from top to bottom. "
-                    + "Act strictly as an OCR engine. "
-                    + "Transcribe all visible text, questions, options, equations "
-                    + "and code exactly as displayed. "
-                    + "Include unnumbered questions and preserve original order. "
-                    + "Preserve code indentation, syntax and line breaks. "
-                    + "Do not infer programming languages or add labels. "
-                    + "Do not introduce Markdown, HTML or code fences. "
-                    + "Do not solve, interpret, summarize or duplicate content. "
-                    + "Return only the raw transcription.";
+        String visionPrompt = """
+                Extract the visible question or task and the information needed to answer it.
+                For a quiz, copy the question number, question and all labeled choices, one per line.
+                Ignore browser tabs, icons, navigation, scores and unrelated interface text.
+                Never reconstruct webpage markup or SVG icons. Copy code only if it is visibly
+                part of the task, preserving its indentation. Do not solve or repeat the task.
+                If there is no readable question, return NO_QUESTION.
+                """;
         return sendRequest(
                 "vision",
                 configuration.getUrl(),

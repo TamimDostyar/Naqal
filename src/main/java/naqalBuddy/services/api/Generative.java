@@ -32,11 +32,15 @@ public class Generative extends GenerativeSetup {
             String input,
             String imageUrl
     ) {
+        return mergeVisionWithLLM(input, imageUrl, () -> {});
+    }
+
+    public HashMap<String, String> mergeVisionWithLLM(String input, String imageUrl, Runnable onTranscribed) {
         HashMap<String, String> output = new HashMap<>();
 
         try {
             HashMap<String, Object> visionResponse =
-                    baseReq.getResponseFromVision(input, imageUrl);
+                    baseReq.getResponseFromVision("Extract the question and choices. Do not answer.", imageUrl);
 
             if (visionResponse.containsKey("failure")) {
                 output.put(
@@ -46,17 +50,17 @@ public class Generative extends GenerativeSetup {
                 return output;
             }
 
-            String visionContent =
-                    visionResponse.get("success").toString();
-
-            String combinedInput =
-                    input + "\n\n"
-                    + visionContent
-                    + "\n\nReturn only the final answers. "
-                    + "Follow the system output rules strictly.";
-
-            HashMap<String, Object> llmResponse =
-                    baseReq.getResponseFromLLM(combinedInput);
+            String visionContent = cleanTranscript(visionResponse.get("success").toString());
+            if (visionContent.isBlank() || visionContent.equals("NO_QUESTION")) {
+                output.put("failure", "No readable question");
+                return output;
+            }
+            if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
+            onTranscribed.run();
+            QuizQuestion quiz = QuizQuestion.parse(visionContent);
+            var llmResponse = quiz == null
+                    ? baseReq.getResponseFromLLM(input + "\n\n" + visionContent)
+                    : baseReq.chooseAnswer(quiz.prompt());
 
             if (llmResponse.containsKey("failure")) {
                 output.put(
@@ -65,22 +69,36 @@ public class Generative extends GenerativeSetup {
                 );
                 return output;
             }
-            int end = visionContent.lastIndexOf("</think>");
-
-            if (end != -1) {
-                String cleaned = visionContent.substring(end + 8).trim();
-
-                if (!cleaned.isEmpty()) {
-                    visionContent = cleaned;
-                }
+            String reply = llmResponse.get("success").toString();
+            String answer = quiz == null ? reply : quiz.answer(reply);
+            if (answer == null || (repeatedIcons(answer) && !visionContent.contains("<svg"))) {
+                output.put("failure", "Invalid answer");
+                return output;
             }
             output.put("vision", visionContent);
-            output.put("success", llmResponse.get("success").toString());
+            output.put("success", answer);
 
         } catch (Exception e) {
             output.put("failure", e.toString());
         }
 
         return output;
+    }
+
+    static String cleanTranscript(String text) {
+        int end = text.lastIndexOf("</think>");
+        if (end >= 0) text = text.substring(end + 8);
+        if (repeatedIcons(text)) {
+            int lastIcon = text.lastIndexOf("</svg>");
+            String tail = text.substring(lastIcon + 6);
+            if (QuizQuestion.parse(tail) != null) return tail.strip();
+            if (text.contains("tabs-tab") && !text.contains("```")) return "";
+        }
+        return text.strip();
+    }
+
+    private static boolean repeatedIcons(String text) {
+        return text.contains("<path ") && text.indexOf("</svg>") != text.lastIndexOf("</svg>")
+                && text.indexOf("tab-icon") != text.lastIndexOf("tab-icon");
     }
 }

@@ -37,15 +37,7 @@ public class ReadSystemFiles {
 
         try {
             // its there? show this
-            BufferedReader reader = new BufferedReader(new FileReader(pathToBaseSkill));
-            String line;
-            StringBuilder content = new StringBuilder();
-            while ((line = reader.readLine()) != null){
-                content.append(line);
-            }
-            reader.close();
-            return content.toString();
-
+            return Files.readString(baseSkillPath);
         } catch (IOException e){
             System.out.println(e.toString());
             return e.toString();

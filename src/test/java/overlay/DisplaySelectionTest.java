@@ -1,0 +1,28 @@
+package overlay;
+
+import static org.junit.Assert.assertEquals;
+import java.util.List;
+import javafx.geometry.Rectangle2D;
+import org.junit.Test;
+
+public class DisplaySelectionTest {
+    private final Rectangle2D primary = new Rectangle2D(0, 0, 1440, 900);
+    private final Rectangle2D left = new Rectangle2D(-1920, 0, 1920, 1080);
+    private final List<Rectangle2D> displays = List.of(primary, left);
+
+    @Test
+    public void followsBrowserOnSecondaryDisplay() {
+        assertEquals(left, ScreenAnswer.displayFor(new Rectangle2D(-1600, 20, 1200, 800), displays));
+    }
+
+    @Test
+    public void picksLargestVisiblePartOfSpanningWindow() {
+        assertEquals(primary, ScreenAnswer.displayFor(new Rectangle2D(-250, 50, 1200, 800), displays));
+        assertEquals(left, ScreenAnswer.displayFor(new Rectangle2D(-900, 50, 1200, 800), displays));
+    }
+
+    @Test(expected = IllegalStateException.class)
+    public void refusesToGuessWhenWindowIsOffScreen() {
+        ScreenAnswer.displayFor(new Rectangle2D(2000, -900, 800, 600), displays);
+    }
+}
