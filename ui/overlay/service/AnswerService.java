@@ -11,11 +11,25 @@ import naqalBuddy.services.api.Generative;
 
 /** Blocking calls to Naqal's text and vision clients. */
 public class AnswerService {
+    /**
+     * Sends a text question to the configured language model.
+     *
+     * @param question question text
+     * @return successful model response, or {@code null} if no success value was returned
+     */
     public String ask(String question) {
         var response = new BaseReq().getResponseFromLLM(question);
         return response.get("success") instanceof String answer ? answer : null;
     }
 
+    /**
+     * Transcribes a screenshot with the vision model and asks the text model for an answer.
+     *
+     * @param image screenshot to analyze
+     * @param onTranscribed callback invoked after vision transcription completes
+     * @return an answer or a user-facing failure message
+     * @throws IOException if the PNG or vision request cannot be prepared
+     */
     public String answerScreen(BufferedImage image, Runnable onTranscribed) throws IOException {
         var result = new Generative().mergeVisionWithLLM(
                 "Answer the questions visible on this screen.", pngUrl(image), onTranscribed);

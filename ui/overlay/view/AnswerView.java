@@ -17,6 +17,7 @@ import javafx.scene.text.Text;
 import javafx.scene.text.TextFlow;
 import javafx.util.Duration;
 
+/** Rendered answer area containing prose, code blocks, and copy controls. */
 final class AnswerView extends ScrollPane {
     private static final String FONT = Font.getFamilies().contains("Menlo") ? "Menlo" : "Monospaced";
     private static final Pattern FENCE = Pattern.compile(

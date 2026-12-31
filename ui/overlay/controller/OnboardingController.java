@@ -16,12 +16,24 @@ public final class OnboardingController {
     private final RequirementsService requirements;
     private Task<Void> active;
 
+    /**
+     * Creates onboarding behavior for the overlay.
+     *
+     * @param overlay overlay view
+     * @param requirements system requirement checker
+     * @param preferences persisted setup state
+     */
     public OnboardingController(OverlayView overlay, RequirementsService requirements, OverlayPreferences preferences) {
         this.overlay = overlay;
         this.requirements = requirements;
         this.preferences = preferences;
     }
 
+    /**
+     * Shows onboarding unless setup was previously completed.
+     *
+     * @param mac whether macOS-specific checks should be offered
+     */
     public void showIfNeeded(boolean mac) {
         if (preferences.setupComplete()) return;
         card = new OnboardingView(mac);
@@ -71,6 +83,7 @@ public final class OnboardingController {
         worker.start();
     }
 
+    /** Cancels an active setup check. */
     public void cancel() {
         if (active != null) {
             active.cancel();

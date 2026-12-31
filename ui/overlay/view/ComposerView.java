@@ -9,6 +9,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
 import overlay.model.OverlayModel;
 
+/** Text question composer and active-request status row. */
 public final class ComposerView extends HBox {
     private final TextField prompt = new TextField();
     private final Button send = new IconButton("Send question", "M1 8 L8 1 L15 8 M8 1 V16");
@@ -46,7 +47,10 @@ public final class ComposerView extends HBox {
         getChildren().addAll(prompt, send, status, stop);
     }
 
+    /** @return the question text field */
     public TextField prompt() { return prompt; }
+    /** @return the send-question button */
     public Button sendButton() { return send; }
+    /** @return the request-cancellation button */
     public Button stopButton() { return stop; }
 }

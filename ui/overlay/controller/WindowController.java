@@ -26,6 +26,14 @@ public final class WindowController {
     private double offsetX;
     private double offsetY;
 
+    /**
+     * Creates a window controller for the transparent owner stage and popup.
+     *
+     * @param stage transparent owner stage
+     * @param panel overlay popup
+     * @param model shared overlay state
+     * @param view overlay view
+     */
     public WindowController(Stage stage, Popup panel, OverlayModel model, OverlayView view) {
         this.stage = stage;
         this.panel = panel;
@@ -33,6 +41,7 @@ public final class WindowController {
         this.view = view;
     }
 
+    /** Initializes the owner stage, popup, controls, and platform integrations. */
     public void show() {
         // The transparent owner keeps the popup alive and handles minimize/restore.
         stage.initStyle(StageStyle.TRANSPARENT);

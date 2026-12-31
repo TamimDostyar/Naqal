@@ -10,6 +10,7 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.VBox;
 import overlay.model.OverlayModel;
 
+/** Opacity, privacy, and macOS capture controls. */
 final class SettingsView extends VBox {
     private final Slider opacity = new Slider(25, 96, 68);
 

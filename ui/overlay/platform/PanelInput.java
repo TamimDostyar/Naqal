@@ -14,6 +14,13 @@ public final class PanelInput {
     private Window window;
     private boolean editing;
 
+    /**
+     * Enables explicit keyboard editing for a nonactivating macOS popup.
+     *
+     * @param popup overlay popup
+     * @param overlay popup content
+     * @param field text field that should receive keyboard input
+     */
     public PanelInput(Popup popup, Parent overlay, TextField field) {
         popup.showingProperty().addListener((property, old, showing) -> {
             if (!showing) {

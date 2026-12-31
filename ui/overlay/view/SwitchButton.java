@@ -5,6 +5,11 @@ import javafx.scene.layout.Region;
 import javafx.scene.layout.StackPane;
 
 final class SwitchButton extends ToggleButton {
+    /**
+     * Creates a styled switch control.
+     *
+     * @param label visible and accessible label
+     */
     SwitchButton(String label) {
         super(label);
         Region thumb = new Region();

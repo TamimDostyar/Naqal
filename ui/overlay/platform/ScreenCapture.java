@@ -10,12 +10,26 @@ import javafx.stage.Window;
 
 /** Reads pixels on the JavaFX thread. Encoding and inference run separately. */
 public class ScreenCapture {
+    /** Whether the application is running on macOS. */
     public static final boolean IS_MAC = System.getProperty("os.name").startsWith("Mac");
 
+    /**
+     * Checks whether screen capture is currently permitted.
+     *
+     * @return {@code true} on non-macOS platforms or when macOS screen-recording access is allowed
+     */
     public static boolean hasPermission() {
         return !IS_MAC || MacScreen.allowed();
     }
 
+    /**
+     * Selects the display containing the largest overlap with a window rectangle.
+     *
+     * @param window window or overlay bounds
+     * @param displays available display bounds
+     * @return display with the greatest overlap
+     * @throws IllegalStateException if the window has no overlap with a visible display
+     */
     static Rectangle2D displayFor(Rectangle2D window, List<Rectangle2D> displays) {
         double largest = 0;
         Rectangle2D selected = null;
@@ -33,7 +47,15 @@ public class ScreenCapture {
         return selected;
     }
 
-    // JavaFX Robot must run on the application thread.
+    /**
+     * Captures the display associated with the active macOS window or the overlay platform.
+     *
+     * <p>This method must run on the JavaFX application thread because it uses JavaFX Robot.</p>
+     *
+     * @param panel popup used to select the target display on non-macOS platforms
+     * @return an in-memory RGB screenshot
+     * @throws SecurityException if macOS screen-recording permission is unavailable
+     */
     public BufferedImage capture(Window panel) {
         Rectangle2D target;
         if (IS_MAC) {

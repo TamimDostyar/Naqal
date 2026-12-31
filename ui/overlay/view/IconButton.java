@@ -7,6 +7,12 @@ import javafx.scene.shape.StrokeLineCap;
 import javafx.scene.shape.StrokeLineJoin;
 
 final class IconButton extends Button {
+    /**
+     * Creates an icon button with an accessible description.
+     *
+     * @param description accessible button label
+     * @param path SVG path data
+     */
     IconButton(String description, String path) {
         SVGPath icon = new SVGPath();
         icon.setContent(path);

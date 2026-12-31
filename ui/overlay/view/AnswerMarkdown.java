@@ -9,6 +9,12 @@ final class AnswerMarkdown {
             "`([^`]+)`|\\*\\*(.+?)\\*\\*|(?<!\\w)__(.+?)__(?!\\w)|(?<!\\S)\\*([^*]+)\\*(?!\\w)");
     private static final Pattern HEADING = Pattern.compile("^ {0,3}#{1,6}\\h+");
 
+    /**
+     * Renders a small Markdown subset by emitting styled text tokens.
+     *
+     * @param source prose to parse
+     * @param emit callback receiving text and style name
+     */
     static void render(String source, BiConsumer<String, String> emit) {
         boolean first = true;
         for (String line : source.split("\\n")) {

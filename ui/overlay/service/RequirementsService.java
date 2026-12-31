@@ -12,6 +12,13 @@ import overlay.platform.ScreenCapture;
 
 /** First-run diagnostics. No downloads, model inference or desktop screenshots. */
 public class RequirementsService {
+    /**
+     * Checks settings, skill content, local router presets, vision support, and capture permission.
+     *
+     * <p>The check does not download models, capture the desktop, or run inference.</p>
+     *
+     * @throws IOException if a required setting or system capability is unavailable
+     */
     public void check() throws IOException {
         Config config = new Config();
         if (blank(config.getModelName()) || blank(config.getVisionModelName()) || blank(config.getURL())

@@ -1,24 +1,19 @@
 # Naqal
 
-Naqal is a JavaFX desktop overlay for asking questions about text or your screen. It uses a vision model to read screenshots and a text model to generate answers. Both can run locally through llama.cpp.
+**Naqal helps you get quick answers while you work.** Look up a keyboard shortcut, polish a message, or ask about something on your screen. Type a question or select **Answer screen** to get help without leaving your desktop.
+
+Naqal uses JavaFX for the overlay and llama.cpp for local text and vision models.
 
 [Install on macOS](#install-on-your-mac) · [First launch](#first-launch) · [Configure models](#configuration) · [Build from source](#build-and-run)
 
 ## UI examples
 
-| First launch | Main overlay |
+| Find a keyboard shortcut | Polish a message |
 | --- | --- |
-| ![Welcome screen with Test system and requirements and Not now](assets/ui/onboarding.png) | ![Light overlay with Answer screen, a question field and an opacity slider](assets/ui/overlay.png) |
-| Check the model server and permissions before your first request. | Type a question and press **Enter**, or select **Answer screen** to ask about the current display. |
+| ![Naqal showing how to reopen a closed Chrome tab on Mac, Windows and Linux](assets/ui/shortcut.png) | ![Naqal rewriting a request for a Friday draft in a friendlier tone](assets/ui/rewrite.png) |
+| “How do I reopen a closed tab in Chrome?” | “Make this friendlier: Send the draft by Friday.” |
 
-### Two ways to ask about the same problem
-
-| Explain the approach | Complete the starter code |
-| --- | --- |
-| ![Light mode answer explaining duplicate detection with a hash set and listing time and space complexity](assets/ui/explanation.png) | ![Dark mode Python solution with the original hasDuplicate signature, syntax highlighting and a Copy button](assets/ui/python.png) |
-| Try typing “How can I detect duplicates in an array? Explain the time and space complexity.” | Open a coding problem with a starter method and select **Answer screen**. Use **Copy** to get the code with indentation intact. |
-
-The screenshots show the JavaFX overlay with sample content. The Python answer came from a local model run using a sample **Contains Duplicate** screen. You can use either theme for any answer.
+These examples use sample content in light and dark mode. Controls vary by platform.
 
 ## Install on your Mac
 
@@ -34,6 +29,10 @@ Run `mvn compile javafx:run` from the project root. The JavaFX classes and style
 
 ### First launch
 
+| Check your setup | Ask a question |
+| --- | --- |
+| ![Naqal welcome screen with the system check button](assets/ui/onboarding.png) | ![Naqal overlay with the question field and Answer screen button](assets/ui/overlay.png) |
+
 Select **Test system and requirements** to check settings, the base skill, local router access, text model registration, vision image support and macOS screen recording permission. This test runs without capturing your screen, sending an inference request or downloading models.
 
 After a successful check, Naqal saves completion in your local Java preferences and skips onboarding on later launches. Choose **Open Naqal** to continue. If a check fails, correct the reported issue and select **Test again**. **Not now** opens the overlay for this session and leaves onboarding available next time.
@@ -46,21 +45,21 @@ While Naqal reads the screen or generates an answer, the overlay shrinks to a st
 
 Select the **moon** for dark mode or the **sun** for light mode. Naqal remembers your choice across launches. Adjust **Opacity** from 25% to 96% to change how much of the desktop shows through. Text stays opaque.
 
-### Dock and screen sharing
+### Screen capture and privacy
 
-For macOS development launches, **Show in Dock** defaults to off. The Maven launcher reads your saved choice before JavaFX starts. Turn it on to show Naqal in the Dock and Command-Tab switcher. For IDE launches, use `overlay.Launcher` as the main class. The minus button collapses the overlay to its header while the Dock icon is hidden. Press the same button to expand it. The overlay remains visible, and the setting does not affect Activity Monitor, recording indicators or screen sharing.
+**Answer screen** captures one image of the entire display, including other visible apps. On macOS, Naqal uses the display containing most of the active app’s window. On other platforms, it uses the display containing most of the overlay.
 
-**Limit capture** starts on for each macOS session. Naqal requests the legacy AppKit window sharing restriction for its own windows when the overlay appears and after Dock changes. The switch controls this request independently of Dock visibility. Modern screen recorders can ignore it. For private material, share only the intended tab or window and check a test recording first.
+Naqal sends the image to the configured vision endpoint and the resulting text to the language model. Check the endpoint in `settings/settings.json` and close sensitive content before capturing. On macOS, grant screen recording permission to the launching app if prompted.
 
-Click **Answer screen** to capture the entire display containing most of the frontmost normal window outside Naqal on macOS, including other visible apps. On other platforms, capture follows the display containing most of the overlay. Naqal briefly disappears, sends one in-memory PNG to the configured vision endpoint, then sends the transcription to the text model and displays the answer. No typing is needed. Check the endpoint in `settings/settings.json` before capturing sensitive information. On macOS, allow screen recording for the launching app if prompted, then restart it if required.
+**Screen recordings and shared displays can include Naqal.** The macOS **Limit capture** setting requests a window exclusion that some recorders ignore. **Show in Dock** only controls the Dock and app switcher.
 
-On macOS, the controls live in a nonactivating JavaFX popup. Clicking **Answer screen**, dragging the header, or receiving a reply should leave the current browser field active. Click the question field to edit while the browser stays frontmost. While the blue border is visible, typing goes to the panel. Enter sends the question and Escape ends editing. Launching or restoring the app can still activate it.
+### macOS controls
 
-The macOS prompt uses JavaFX 21’s internal Glass window API. Maven passes the required module export. For a modular JavaFX launch from an IDE, add `--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED` to the VM options.
+Click the question field to type. The blue border indicates that Naqal is receiving keyboard input. Press **Enter** to send or **Escape** to finish editing. Drag the header to move the overlay.
 
-To check focus, place the caret in a blank browser text field, click **Clear** in Naqal, and type a few characters. They should appear in the browser. Repeat with **Answer screen** on a display containing only test data.
+The installed app shows the Dock icon by default. Development launches start with it off. The minus button minimizes Naqal to the Dock when enabled and collapses it to the header otherwise.
 
-**Full-display recordings can include Naqal even with Show in Dock off.** On macOS Tahoe 26 or later, press Shift-Command-5, choose **Record Selected Window**, and click the browser window. For Google Meet, present a specific tab or browser window. Check a short test recording or the sharing preview before presenting.
+For IDE launches, use `overlay.Launcher` as the main class. The macOS prompt uses JavaFX 21’s internal Glass window API. For modular JavaFX launches, add `--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED` to the VM options. Maven already supplies this option.
 
 ### Model setup
 
@@ -203,7 +202,7 @@ Model downloads use a 15-second connection timeout and a 120-second socket read 
 
 - Multiple-choice responses occasionally contained incorrect option letters despite correct calculations.
 - The model sometimes answered only the first question in a multi-question input.
-- Coding challenges were occasionally interpreted as requests for example outputs.
+- The model sometimes repeated sample output instead of generating code.
 - Generated code sometimes omitted required imports.
 - Unnecessary explanations significantly increased inference latency.
 
@@ -220,7 +219,7 @@ Development and testing were conducted on an Apple M2 Mac with 8 GB of unified m
 
 Prompt refinement reduced unnecessary generation while maintaining accuracy on selected test cases.
 
-During one three-question benchmark, text generation was reduced from 457 to 39 tokens, decreasing generation time from approximately 31.55 seconds to 2.97 seconds while retaining all three correct answers.
+During one benchmark with three requests, text generation was reduced from 457 to 39 tokens, decreasing generation time from approximately 31.55 seconds to 2.97 seconds while retaining all three correct answers.
 
 ## Performance Benchmarks
 
@@ -235,7 +234,7 @@ Observed during local development using an Apple M2 Mac with 8 GB of unified mem
 | Text generation speed | 10–15 tokens/sec |
 | Vision reasoning budget | 256 tokens |
 | Multiple-choice processing | Approximately 25–40 seconds on concise runs |
-| Coding challenge processing | Approximately 27–46 seconds on typical runs |
+| Code generation from a screenshot | Approximately 27–46 seconds on typical runs |
 | Inference environment | Local llama.cpp server |
 
 These measurements represent individual development tests and are not standardized performance or accuracy benchmarks.

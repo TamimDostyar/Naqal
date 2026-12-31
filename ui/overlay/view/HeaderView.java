@@ -10,6 +10,7 @@ import javafx.scene.layout.Priority;
 import javafx.scene.image.ImageView;
 import overlay.model.OverlayModel;
 
+/** Header controls for dragging, theme, clearing, minimizing, closing, and Dock visibility. */
 public final class HeaderView extends HBox {
     private static final String MOON = "M8 1 A7 7 0 1 0 15 8 A6 6 0 0 1 8 1 Z";
     private static final String SUN = "M12 8 A4 4 0 1 1 4 8 A4 4 0 1 1 12 8 "
@@ -67,10 +68,16 @@ public final class HeaderView extends HBox {
         minimize.getGraphic().setRotate(collapsed ? 90 : 0);
     }
 
+    /** @return the draggable title region */
     public HBox grip() { return grip; }
+    /** @return the theme-toggle button */
     public Button themeButton() { return theme; }
+    /** @return the clear-answer button */
     public Button clearButton() { return clear; }
+    /** @return the minimize or collapse button */
     public Button minimizeButton() { return minimize; }
+    /** @return the close-button */
     public Button closeButton() { return close; }
+    /** @return the macOS Dock visibility switch */
     public ToggleButton dockToggle() { return dock; }
 }

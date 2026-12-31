@@ -8,6 +8,12 @@ import javafx.util.Duration;
 public final class MacDock {
     private final PauseTransition verify = new PauseTransition(Duration.millis(300));
 
+    /**
+     * Applies the requested Dock visibility and retries briefly until AppKit converges.
+     *
+     * @param requested desired Dock visibility
+     * @param complete callback receiving the observed final visibility
+     */
     public void apply(boolean requested, Consumer<Boolean> complete) {
         verify.stop();
         reconcile(requested, 4, complete);

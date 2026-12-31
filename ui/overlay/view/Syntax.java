@@ -16,6 +16,12 @@ final class Syntax {
             + "|\\b(0x[\\da-fA-F]+|\\d+(?:\\.\\d+)?)\\b"
             + "|\\b([a-zA-Z_]\\w*)(?=\\s*\\()|\\b([A-Z]\\w*)\\b");
 
+    /**
+     * Highlights source text by emitting plain and language-token styles.
+     *
+     * @param source source code to tokenize
+     * @param emit callback receiving a token and style name
+     */
     static void highlight(String source, BiConsumer<String, String> emit) {
         var match = TOKENS.matcher(source);
         int offset = 0;

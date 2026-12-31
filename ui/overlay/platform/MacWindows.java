@@ -30,6 +30,15 @@ public final class MacWindows {
     }
 
     /** Verify the AppKit attribute only. ScreenCaptureKit may ignore it. */
+    /**
+     * Applies or removes the selected AppKit window-sharing restriction.
+     *
+     * <p>Modern screen-recording implementations can ignore this legacy attribute,
+     * so callers should also direct users to share a specific window or tab.</p>
+     *
+     * @param limit whether Naqal's windows should be hidden from legacy window sharing
+     * @return {@code true} if every application window matches the requested sharing state
+     */
     public static boolean limitCapture(boolean limit) {
         long desired = limit ? 0L : 1L; // NSWindowSharingNone / ReadOnly
         Pointer windows = MESSAGE.invokePointer(new Object[]{APP, selector("windows")});

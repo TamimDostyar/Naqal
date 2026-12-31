@@ -21,6 +21,15 @@ public final class OverlayController {
     private final PauseTransition repaintDelay = new PauseTransition(Duration.millis(180));
     private Task<String> request;
 
+    /**
+     * Connects overlay controls to model requests and screen capture.
+     *
+     * @param model shared overlay state
+     * @param view popup view
+     * @param panel owning popup
+     * @param answers text and vision answer service
+     * @param screen display-capture service
+     */
     public OverlayController(OverlayModel model, OverlayView view, Popup panel,
                              AnswerService answers, ScreenCapture screen) {
         this.model = model;
@@ -104,6 +113,9 @@ public final class OverlayController {
         model.finish(result == null ? "No answer received. Check your model server and settings, then try again." : result);
     }
 
+    /**
+     * Cancels any repaint delay or active worker and restores idle state.
+     */
     public void cancel() {
         repaintDelay.stop();
         panel.setOpacity(1);

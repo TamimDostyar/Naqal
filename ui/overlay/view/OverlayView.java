@@ -20,6 +20,12 @@ public final class OverlayView extends VBox {
     private final Button capture = new IconButton("Capture the entire target display and ask the configured models",
             "M0 5 H4 L6 2 H12 L14 5 H18 V16 H0 Z M12 10 A3 3 0 1 1 6 10 A3 3 0 1 1 12 10");
 
+    /**
+     * Creates the complete overlay workspace.
+     *
+     * @param model shared overlay state
+     * @param mac whether macOS-specific controls should be included
+     */
     public OverlayView(OverlayModel model, boolean mac) {
         super(12);
         getStyleClass().add("overlay");
@@ -57,11 +63,15 @@ public final class OverlayView extends VBox {
         render(model);
     }
 
+    /** Replaces the workspace body with the first-run onboarding card.
+     * @param card onboarding view
+     */
     public void showOnboarding(OnboardingView card) {
         body.getChildren().setAll(card);
         header.clearButton().setDisable(true);
     }
 
+    /** Restores the normal answer, capture, composer, and settings workspace. */
     public void showWorkspace() {
         body.getChildren().setAll(workspace);
         header.clearButton().setDisable(false);
@@ -87,7 +97,10 @@ public final class OverlayView extends VBox {
                 + "-frost: rgba(" + end + ", " + frost + ");");
     }
 
+    /** @return the overlay header */
     public HeaderView header() { return header; }
+    /** @return the question composer */
     public ComposerView composer() { return composer; }
+    /** @return the screen-answer button */
     public Button captureButton() { return capture; }
 }

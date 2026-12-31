@@ -15,6 +15,11 @@ public final class OnboardingView extends VBox {
     private final Button skip = new Button("Not now");
     private final ProgressIndicator progress = new ProgressIndicator();
 
+    /**
+     * Creates the first-run setup card.
+     *
+     * @param mac whether macOS screen-recording guidance should be displayed
+     */
     public OnboardingView(boolean mac) {
         super(12);
         setId("onboarding");
@@ -37,6 +42,7 @@ public final class OnboardingView extends VBox {
         getChildren().addAll(title, status, test, skip);
     }
 
+    /** Displays progress while setup checks run. */
     public void checking() {
         title.setText("Checking your setup");
         detail.setText("Looking for the configured models and checking system access…");
@@ -45,6 +51,9 @@ public final class OnboardingView extends VBox {
         skip.setText("Cancel");
     }
 
+    /** Displays a setup failure and enables retry.
+     * @param message failure description
+     */
     public void failed(String message) {
         progress.setVisible(false);
         title.setText("Setup needs attention");
@@ -54,6 +63,7 @@ public final class OnboardingView extends VBox {
         skip.setText("Not now");
     }
 
+    /** Displays successful setup and the option to continue. */
     public void passed() {
         progress.setVisible(false);
         title.setText("You’re ready");
@@ -63,6 +73,8 @@ public final class OnboardingView extends VBox {
         skip.setVisible(false);
     }
 
+    /** @return the setup test or continue button */
     public Button testButton() { return test; }
+    /** @return the skip or cancel button */
     public Button skipButton() { return skip; }
 }
