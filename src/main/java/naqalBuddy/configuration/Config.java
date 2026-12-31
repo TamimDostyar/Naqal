@@ -10,6 +10,8 @@ import naqalBuddy.Base.ReadSystemFiles;
 class GetEnvs {
     private Object modelName;
     private Object contextWindow;
+    private Object temperature;
+    private Object reasoningBudgetTokens;
     private Object stream;
     private Object visionModel;
     private Object url;
@@ -59,6 +61,46 @@ class GetEnvs {
      */
     public Object max_token(){
         return this.contextWindow;
+    }
+    /**
+     * Returns the configured maximum number of generated tokens.
+     *
+     * @return the configured token limit
+     */
+    public Object getMaxToken(){
+        return this.contextWindow;
+    }
+    /**
+     * Sets the model temperature configuration value.
+     *
+     * @param temperature model temperature value
+     */
+    public void setTemperature(Object temperature){
+        this.temperature = temperature;
+    }
+    /**
+     * Returns the model temperature configuration value.
+     *
+     * @return the configured temperature, or {@code null} if unset
+     */
+    public Object getTemperature(){
+        return this.temperature;
+    }
+    /**
+     * Sets the reasoning budget configuration value.
+     *
+     * @param reasoningBudgetTokens reasoning budget value
+     */
+    public void setReasoningBudgetTokens(Object reasoningBudgetTokens){
+        this.reasoningBudgetTokens = reasoningBudgetTokens;
+    }
+    /**
+     * Returns the reasoning budget configuration value.
+     *
+     * @return the configured reasoning budget, or {@code null} if unset
+     */
+    public Object getReasoning_budget_tokens(){
+        return this.reasoningBudgetTokens;
     }
     /**
      * Returns the stream configuration value.
@@ -194,7 +236,8 @@ public class Config extends GetEnvs{
         if (settings instanceof Map<?, ?>) {
             Map<?, ?> values = (Map<?, ?>) settings;
             getEnvironments.setModelName(values.get("modelName"));
-            // getEnvironments.setTemp(values.get("stream"));
+            getEnvironments.setTemperature(values.get("temperature"));
+            getEnvironments.setReasoningBudgetTokens(values.get("reasoning_budget_tokens"));
             getEnvironments.setStream(values.get("stream"));
             getEnvironments.setContextWindow(values.get("context"));
             getEnvironments.setVisionModel(values.get("visionModel"));
@@ -202,6 +245,8 @@ public class Config extends GetEnvs{
             getEnvironments.setAPIKEY(values.get("NAQAL_API_KEY"));
 
             setModelName(values.get("modelName"));
+            setTemperature(values.get("temperature"));
+            setReasoningBudgetTokens(values.get("reasoning_budget_tokens"));
             setStream(values.get("stream"));
             setContextWindow(values.get("context"));
             setVisionModel(values.get("visionModel"));
@@ -218,7 +263,7 @@ public class Config extends GetEnvs{
     public void readData(){
         config();
         System.out.println(getEnvironments.getModelName());
-        System.out.println(getEnvironments.max_token());
+        System.out.println(getEnvironments.getMaxToken());
         System.out.println(getEnvironments.getVisionModel());
         System.out.println(getEnvironments.getURL());
     }

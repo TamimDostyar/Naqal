@@ -40,6 +40,7 @@ public class BaseReq {
      * @return a map containing the extracted {@code success} content or a {@code failure} reason
      */
     private HashMap<String, Object> sendRequest(
+            String requestType,
             Object url,
             Object model,
             Object systemPrompt,
@@ -50,7 +51,7 @@ public class BaseReq {
         HashMap<String, Object> output = new HashMap<>();
 
         try {
-            Map<String, Object> body = Map.of(
+            Map<String, Object> body = new HashMap<>(Map.of(
                 "model", model,
                 "messages", List.of(
                     Map.of("role", "system", "content", systemPrompt),
@@ -58,8 +59,13 @@ public class BaseReq {
                 ),
                 "max_tokens", maxTokens,
                 "stream", stream
-            );
+            ));
 
+            if (model.equals(configuration.getVisionModelName())) {
+                body.put("reasoning_budget_tokens", configuration.getReasoning_budget_tokens());
+                body.put("max_tokens", configuration.getMaxToken());
+                body.put("temperature", configuration.getTemperature());
+            }
             HttpRequest.Builder requestBuilder = HttpRequest.newBuilder()
                     .uri(URI.create(url.toString()))
                     .header("Content-Type", "application/json")
@@ -72,10 +78,14 @@ public class BaseReq {
             }
             HttpRequest request = requestBuilder.build();
 
+            System.out.println("[Naqal] Sending " + requestType + " request to model " + model + "...");
             HttpResponse<String> response = client.send(
                     request,
                     HttpResponse.BodyHandlers.ofString()
             );
+            System.out.println("[Naqal] Raw response: " + response.body());
+            System.out.println("[Naqal] " + requestType + " request returned HTTP "
+                    + response.statusCode() + ".");
 
             if (response.statusCode() >= 200 &&
                     response.statusCode() < 300) {
@@ -115,11 +125,12 @@ public class BaseReq {
      */
     public HashMap<String, Object> getResponseFromLLM(String input) {
         return sendRequest(
+                "text",
                 configuration.getURL(),
                 configuration.getModelName(),
                 baseInput,
                 input,
-                configuration.max_token(),
+                configuration.getMaxToken(),
                 false
         );
     }
@@ -135,14 +146,19 @@ public class BaseReq {
             String input,
             String imageUrl
     ) {
-        String visionPrompt =
-                "Extract all visible text, numbers, equations, "
-                + "objects and relevant visual details. "
-                + "Preserve the original information accurately. "
-                + "Do not attempt to solve the question. "
-                + "Do not guess missing information.";
-
+            String visionPrompt =
+                    "Scan the entire image from top to bottom. "
+                    + "Act strictly as an OCR engine. "
+                    + "Transcribe all visible text, questions, options, equations "
+                    + "and code exactly as displayed. "
+                    + "Include unnumbered questions and preserve original order. "
+                    + "Preserve code indentation, syntax and line breaks. "
+                    + "Do not infer programming languages or add labels. "
+                    + "Do not introduce Markdown, HTML or code fences. "
+                    + "Do not solve, interpret, summarize or duplicate content. "
+                    + "Return only the raw transcription.";
         return sendRequest(
+                "vision",
                 configuration.getUrl(),
                 configuration.getVisionModelName(),
                 visionPrompt,
@@ -156,7 +172,7 @@ public class BaseReq {
                         "image_url", Map.of("url", imageUrl)
                     )
                 ),
-                configuration.max_token(),
+                configuration.getMaxToken(),
                 false
         );
     }

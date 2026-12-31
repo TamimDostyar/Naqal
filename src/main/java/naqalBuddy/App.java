@@ -23,15 +23,18 @@ public class App {
      * @throws IOException if settings cannot be read or the model cannot be prepared
      */
     public static void main(String[] args) throws IOException {
+        System.out.println("[Naqal] Starting...");
         Generative generative = new Generative();
 
-        // ensure everything is downloaded
+        System.out.println("[Naqal] Checking model and router requirements...");
         generative.ensureRequirements();
+        System.out.println("[Naqal] Model and router requirements are ready.");
 
-        // test the system
-        Path assetFile = Paths.get("assets", "Test1.png").toAbsolutePath().normalize();
+        Path assetFile = Paths.get("assets", "Test3.png").toAbsolutePath().normalize();
+        System.out.println("[Naqal] Reading test image...");
         String imageData = "data:image/png;base64,"
                 + Base64.getEncoder().encodeToString(Files.readAllBytes(assetFile));
+        System.out.println("[Naqal] Sending image for analysis and answer...");
         HashMap<String, String> output =
                 generative.mergeVisionWithLLM("Answer", imageData);
         if (output.containsKey("failure")) {

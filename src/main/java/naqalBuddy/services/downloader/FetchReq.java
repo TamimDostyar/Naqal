@@ -244,6 +244,8 @@ public class FetchReq {
                         String.valueOf(endpoint.getHost())) || endpoint.getUserInfo() != null) {
             throw new IOException("Automatic preset setup requires a local HTTP router.");
         }
+        System.out.println("[Naqal] Checking local router models"
+                + (reload ? " (with reload)" : "") + "...");
         HttpRequest.Builder request = HttpRequest.newBuilder(
                 endpoint.resolve(reload ? "/models?reload=1" : "/models"))
                 .timeout(Duration.ofSeconds(30));
@@ -257,6 +259,7 @@ public class FetchReq {
             throw new IOException("Model lookup interrupted", e);
         }
         int status = response.statusCode();
+        System.out.println("[Naqal] Router returned HTTP " + status + ".");
         if (status == 401) throw new IOException("Router rejected authentication. Check NAQAL_API_KEY.");
         if (status != 200) throw new IOException("Router /models returned HTTP " + status);
         Object data = mapper.readValue(response.body(), Map.class).get("data");
@@ -335,6 +338,7 @@ public class FetchReq {
     private Path resolve(String repository, String fileName) throws IOException {
         Path existing = find(repository, fileName);
         if (existing != null) return existing;
+        System.out.println("[Naqal] Downloading " + fileName + " from " + repository + "...");
         Files.createDirectories(modelDirectory);
         String encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20");
         URI url = URI.create(String.format(MODEL_URL, repository, encoded));
@@ -355,6 +359,7 @@ public class FetchReq {
                 }
             }
             Files.move(partial, destination, StandardCopyOption.REPLACE_EXISTING);
+            System.out.println("[Naqal] Downloaded " + fileName + ".");
             return destination;
         } catch (IOException e) {
             throw new IOException("Failed to download " + fileName + " from " + repository, e);
