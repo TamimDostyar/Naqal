@@ -1,14 +1,12 @@
 package naqalBuddy.services.api;
 
-import naqalBuddy.configuration.Config;
 import naqalBuddy.services.downloader.FetchReq;
-import naqalBuddy.services.api.GenerativeSetup;
 import java.io.IOException;
 
 /**
  * Provides configuration access and model-requirement checks to generative services.
  */
-class GenerativeSetup extends Config {
+class GenerativeSetup {
     private final FetchReq fetchReq;
 
     /**

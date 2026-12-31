@@ -41,7 +41,6 @@ public final class OnboardingController {
         card.skipButton().setOnAction(event -> {
             if (active != null) {
                 cancel();
-                card.failed("Test cancelled. You can retry or continue for this session.");
             } else {
                 overlay.showWorkspace();
             }
@@ -84,9 +83,12 @@ public final class OnboardingController {
     }
 
     /** Cancels an active setup check. */
+    public boolean checking() { return active != null; }
+
     public void cancel() {
         if (active != null) {
             active.cancel();
+            card.failed("Check cancelled. Try again or continue.");
             active = null;
         }
     }

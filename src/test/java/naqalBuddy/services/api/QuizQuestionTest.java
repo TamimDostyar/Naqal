@@ -4,6 +4,14 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class QuizQuestionTest {
+    @Test public void removesExtraLabelsOnlyForSingleDirectAnswers() {
+        String labelled = "**Question 1:** The birds flew.";
+        assertEquals("The birds flew.", Generative.directAnswer("Only return the sentence.", labelled));
+        assertEquals(labelled, Generative.directAnswer("Question 1. Only return the sentence.", labelled));
+        String multiple = labelled + "\n**Question 2:** 40";
+        assertEquals(multiple, Generative.directAnswer("Just return the answers.", multiple));
+    }
+
     private static final String QUESTION =
             "If sunlight suddenly stopped leaving the Sun, how long would Earth still receive sunlight?";
     private static final String ICON =

@@ -35,6 +35,9 @@ public class FetchReqTest {
 
         FetchReq fetchReq = new FetchReq(cache, modelDirectory(), settings());
 
+        assertFalse(fetchReq.isModelAvailable());
+        Path snapshot = Files.createDirectories(cachedRepository.resolve("snapshots/test-revision"));
+        Files.writeString(snapshot.resolve(settings().get("modelFile").toString()), "GGUF");
         assertTrue(fetchReq.isModelAvailable());
     }
 

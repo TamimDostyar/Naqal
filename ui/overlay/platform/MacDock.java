@@ -16,6 +16,7 @@ public final class MacDock {
      */
     public void apply(boolean requested, Consumer<Boolean> complete) {
         verify.stop();
+        if (!requested) MacBridge.requestExclusion(true);
         reconcile(requested, 4, complete);
     }
 
@@ -27,8 +28,15 @@ public final class MacDock {
         }
         if (current != requested) {
             MacWindows.showDock(requested);
+            // Changing the activation policy can reset AppKit window properties.
+            if (!requested) MacBridge.requestExclusion(true);
         }
         verify.setOnFinished(event -> reconcile(requested, remaining - 1, complete));
         verify.playFromStart();
+    }
+
+    public void close() {
+        verify.stop();
+        MacBridge.requestExclusion(false);
     }
 }

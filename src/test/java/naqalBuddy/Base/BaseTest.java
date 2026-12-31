@@ -18,13 +18,22 @@ public class BaseTest {
     }
 
     @Test
-    public void systenSettingsReadsSettingsFileContents() {
+    public void systenSettingsReadsSettingsFileContents() throws Exception {
         ReadSystemFiles files = new ReadSystemFiles();
 
-        HashMap<String, Object> result = files.systenSettings();
+        var path = java.nio.file.Files.createTempFile("naqal-fixture", ".json");
+        HashMap<String, Object> result;
+        try {
+            java.nio.file.Files.writeString(path, """
+                    {"NaqalSettings":{"modelName":"fixture","context":1024}}
+                    """);
+            result = files.settings(path);
+        } finally {
+            java.nio.file.Files.deleteIfExists(path);
+        }
         HashMap<?, ?> settings = (HashMap<?, ?>) result.get("NaqalSettings");
 
-        assertEquals("Qwen2.5 Coder 7B Heretic", settings.get("modelName"));
+        assertEquals("fixture", settings.get("modelName"));
         assertEquals(1024, settings.get("context"));
     }
 }

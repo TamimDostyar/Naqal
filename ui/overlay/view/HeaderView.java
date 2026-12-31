@@ -4,6 +4,7 @@ import javafx.geometry.Pos;
 import javafx.scene.control.Button;
 import javafx.scene.control.Label;
 import javafx.scene.control.ToggleButton;
+import javafx.scene.control.Tooltip;
 import javafx.scene.shape.SVGPath;
 import javafx.scene.layout.HBox;
 import javafx.scene.layout.Priority;
@@ -42,8 +43,11 @@ public final class HeaderView extends HBox {
         HBox.setHgrow(grip, Priority.ALWAYS);
         getChildren().add(grip);
         if (mac) {
-            dock.setId("detectable");
-            dock.setAccessibleHelp("Show Naqal in the Dock and app switcher. Screen sharing is unaffected.");
+            dock.setId("dock");
+            String help = "Off keeps Naqal open and requests capture exclusion.\n"
+                    + "Full-screen sharing can still show Naqal. Share a tab or another window.";
+            dock.setAccessibleHelp(help);
+            dock.setTooltip(new Tooltip(help));
             dock.selectedProperty().bindBidirectional(model.showDockProperty());
             getChildren().add(dock);
         }

@@ -32,15 +32,14 @@ public class ReadSystemFiles {
         Path baseSkillPath = Path.of(pathToBaseSkill);  
 
         if (!Files.exists(baseSkillPath)){
-            return "baseSkill is not found";
+            return "";
         }
 
         try {
             // its there? show this
             return Files.readString(baseSkillPath);
         } catch (IOException e){
-            System.out.println(e.toString());
-            return e.toString();
+            return "";
         }
     }
 
@@ -53,7 +52,10 @@ public class ReadSystemFiles {
      * @return parsed settings, or a status/error map when the file cannot be read
      */
     public HashMap<String, Object> systenSettings(){
-        Path settingsFile = Paths.get(base.rootDir(), settingsData);
+        return settings(Paths.get(base.rootDir(), settingsData));
+    }
+
+    public HashMap<String, Object> settings(Path settingsFile) {
         if (!Files.exists(settingsFile)){
             HashMap<String, Object> output = new HashMap<>();
             output.put("status", "Failed. please provide a valid path.");

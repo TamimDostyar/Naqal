@@ -11,6 +11,7 @@
   <name>Naqal</name>
 
   <properties>
+    <naqal.output>${project.build.directory}/classes</naqal.output>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
     <maven.compiler.source>17</maven.compiler.source>
     <maven.compiler.target>17</maven.compiler.target>
@@ -41,6 +42,7 @@
   </dependencies>
 
   <build>
+    <outputDirectory>${naqal.output}</outputDirectory>
     <resources>
       <resource>
         <directory>src/main/resources</directory>
@@ -75,9 +77,7 @@
         <version>0.0.8</version>
         <configuration>
           <mainClass>overlay.Launcher</mainClass>
-          <options>
-            <option>--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED</option>
-          </options>
+
         </configuration>
       </plugin>
     </plugins>
@@ -109,6 +109,10 @@
         <plugin>
           <artifactId>maven-surefire-plugin</artifactId>
           <version>2.22.1</version>
+          <configuration>
+            <reuseForks>false</reuseForks>
+            <systemPropertyVariables><java.awt.headless>true</java.awt.headless></systemPropertyVariables>
+          </configuration>
         </plugin>
         <plugin>
           <artifactId>maven-jar-plugin</artifactId>
@@ -152,6 +156,21 @@
       </activation>
       <build>
         <plugins>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>mac-bridge</id>
+                <phase>process-resources</phase>
+                <goals><goal>exec</goal></goals>
+                <configuration>
+                  <executable>/bin/bash</executable>
+                  <arguments><argument>scripts/build-native.sh</argument></arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
           <plugin>
             <groupId>org.openjfx</groupId>
             <artifactId>javafx-maven-plugin</artifactId>

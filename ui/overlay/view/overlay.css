@@ -22,8 +22,16 @@
     -fx-padding: 13 16 14;
     -fx-font-size: 14px;
 }
-.overlay, .overlay * { -fx-cursor: default; }
-.overlay:text-pointer, .overlay:text-pointer * { -fx-cursor: text; }
+.overlay .button, .overlay .toggle-button, .overlay .combo-box, .overlay .check-box { -fx-cursor: hand; }
+.overlay .button:disabled, .overlay .combo-box:disabled { -fx-cursor: default; }
+#grip, #grip * { -fx-cursor: open-hand; }
+#grip:pressed, #grip:pressed * { -fx-cursor: closed-hand; }
+.overlay .text-area, .overlay .text-area .content { -fx-cursor: text; -fx-text-fill: -ink; }
+#composer .text-area, #composer .text-area .content { -fx-background-color: transparent; }
+.overlay .button, .overlay .toggle-button { -fx-padding: 4 8; }
+.overlay HeaderView .button { -fx-padding: 0; }
+.overlay .check-box { -fx-text-fill: -ink; }
+.overlay .toggle-button:selected { -fx-base: -blue-wash; }
 .overlay .label { -fx-text-fill: -ink; }
 
 /* Header and compact settings */
@@ -74,7 +82,7 @@ HeaderView, SettingsView {
     -fx-border-color: #4786ff;
     -fx-effect: dropshadow(gaussian, rgba(47,114,255,0.24), 10, 0.04, 0, 1);
 }
-.text-field {
+.text-area {
     -fx-background-color: transparent;
     -fx-text-fill: -ink;
     -fx-prompt-text-fill: -muted;
@@ -256,3 +264,22 @@ HeaderView, SettingsView {
 .overlay:dark .string { -fx-fill: #80e5b4; }
 .overlay:dark .comment { -fx-fill: #a0afc9; }
 .overlay:dark #skip-setup:hover, .overlay:dark #skip-setup:focused { -fx-text-fill: #bedcff; }
+
+.overlay .answer-toggle, .overlay .combo-box {
+    -fx-background-color: -hairline, -glass;
+    -fx-background-insets: 0, 1;
+    -fx-background-radius: 9, 8;
+    -fx-text-fill: -slate;
+    -fx-padding: 5 10;
+    -fx-font-size: 13px;
+}
+.overlay .combo-box { -fx-padding: 2 4; }
+.overlay .answer-toggle:selected, .overlay .answer-toggle:hover,
+.overlay .combo-box:hover { -fx-background-color: -hairline, -blue-wash; }
+.overlay .combo-box .list-cell { -fx-text-fill: -ink; }
+.overlay .answer-toggle:focused, .overlay .combo-box:focused {
+    -fx-background-color: -blue, -glass;
+}
+.overlay #composer .text-area .viewport { -fx-background-color: transparent; }
+.overlay .text-area .content { -fx-padding: 7 9; }
+.overlay #composer .text-area { -fx-padding: 0; }

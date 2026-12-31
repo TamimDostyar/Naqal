@@ -16,7 +16,7 @@ public class OverlayModelTest {
 
         model.promptProperty().set("  first  ");
         assertEquals("first", model.startQuestion());
-        assertEquals(Phase.THINKING, model.phaseProperty().get());
+        assertEquals(Phase.GENERATING, model.phaseProperty().get());
         model.promptProperty().set("second");
         assertEquals("", model.startQuestion());
         assertFalse(model.startCapture());
@@ -34,7 +34,7 @@ public class OverlayModelTest {
         model.reading();
         assertEquals(Phase.READING, model.phaseProperty().get());
         model.transcribed();
-        assertEquals(Phase.THINKING, model.phaseProperty().get());
+        assertEquals(Phase.GENERATING, model.phaseProperty().get());
         model.finish("A");
         assertEquals(Phase.IDLE, model.phaseProperty().get());
         assertEquals("A", model.answerProperty().get());
@@ -52,6 +52,6 @@ public class OverlayModelTest {
         assertEquals("", model.promptProperty().get());
         assertEquals("", model.answerProperty().get());
         assertFalse(model.showDockProperty().get());
-        assertTrue(model.limitCaptureProperty().get());
+        assertFalse(model.hidden());
     }
 }

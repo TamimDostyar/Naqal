@@ -22,5 +22,8 @@ final class IconButton extends Button {
         icon.setStrokeWidth(1.7);
         setGraphic(icon);
         setAccessibleText(description);
+        var hint = new javafx.scene.control.Tooltip();
+        hint.textProperty().bind(accessibleTextProperty());
+        setTooltip(hint);
     }
 }

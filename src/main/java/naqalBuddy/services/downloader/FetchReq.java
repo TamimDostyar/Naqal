@@ -1,7 +1,8 @@
 package naqalBuddy.services.downloader;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import naqalBuddy.Base.ReadSystemFiles;
+import naqalBuddy.configuration.LocalEndpointPolicy;
+import naqalBuddy.configuration.CredentialStore;
 
 import java.io.IOException;
 import java.io.InputStream;
@@ -40,10 +41,8 @@ public class FetchReq {
     private final Path huggingFaceHub;
     private final Path modelDirectory;
     private final Map<?, ?> settings;
-    private final HttpClient client = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(5)).build();
-    private final ObjectMapper mapper = new ObjectMapper();
-    Config configuration = new Config();
+    private final HttpClient client = LocalEndpointPolicy.CLIENT;
+    private final ObjectMapper mapper = LocalEndpointPolicy.JSON;
     /**
      * Creates a downloader using the default Hugging Face cache, Naqal model
      * directory, and settings file.
@@ -53,7 +52,7 @@ public class FetchReq {
     public FetchReq() throws IOException {
         this(Path.of(System.getProperty("user.home"), ".cache", "huggingface", "hub"),
              Path.of(System.getProperty("user.home"), ".naqal", "models"),
-             readSettings());
+             Config.current().settings());
     }
 
     /**
@@ -237,22 +236,16 @@ public class FetchReq {
      * @throws IOException if the router URL, response, authentication, or request
      *         is invalid or unsuccessful
      */
-    private Map<String, Boolean> listModels(boolean reload) throws IOException {
-        URI endpoint = URI.create(requiredSetting("url"));
-        if (!"http".equalsIgnoreCase(endpoint.getScheme())
-                || !List.of("127.0.0.1", "localhost", "[::1]").contains(
-                        String.valueOf(endpoint.getHost())) || endpoint.getUserInfo() != null) {
-            throw new IOException("Automatic preset setup requires a local HTTP router.");
-        }
+    public Map<String, Boolean> listModels(boolean reload) throws IOException {
+        URI endpoint = LocalEndpointPolicy.validate(requiredSetting("url"));
         System.out.println("[Naqal] Checking local router models"
                 + (reload ? " (with reload)" : "") + "...");
         HttpRequest.Builder request = HttpRequest.newBuilder(
                 endpoint.resolve(reload ? "/models?reload=1" : "/models"))
                 .timeout(Duration.ofSeconds(30));
-        String key = configuration.getAPIKEY();
-        if (key != null && !key.isBlank()) request.header("Authorization", "Bearer " + key);
         HttpResponse<String> response;
         try {
+            CredentialStore.authorize(request, endpoint);
             response = client.send(request.build(), HttpResponse.BodyHandlers.ofString());
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
@@ -260,7 +253,10 @@ public class FetchReq {
         }
         int status = response.statusCode();
         System.out.println("[Naqal] Router returned HTTP " + status + ".");
-        if (status == 401) throw new IOException("Router rejected authentication. Check NAQAL_API_KEY.");
+        if (status == 401 || status == 403) {
+            CredentialStore.clear();
+            throw new IOException("Router rejected authentication. Check Keychain.");
+        }
         if (status != 200) throw new IOException("Router /models returned HTTP " + status);
         Object data = mapper.readValue(response.body(), Map.class).get("data");
         if (!(data instanceof List<?>)) throw new IOException("Invalid router model list.");
@@ -396,17 +392,4 @@ public class FetchReq {
         return ((String) value).trim();
     }
 
-    /**
-     * Reads the {@code NaqalSettings} object from the application settings file.
-     *
-     * @return the settings map
-     * @throws IOException if the settings object cannot be read or is missing
-     */
-    private static Map<?, ?> readSettings() throws IOException {
-        Object raw = new ReadSystemFiles().systenSettings().get("NaqalSettings");
-        if (!(raw instanceof Map<?, ?>)) {
-            throw new IOException("NaqalSettings is missing from settings/settings.json.");
-        }
-        return (Map<?, ?>) raw;
-    }
 }

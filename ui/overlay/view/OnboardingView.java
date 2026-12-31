@@ -27,8 +27,8 @@ public final class OnboardingView extends VBox {
         detail.setWrapText(true);
         detail.setMinWidth(0);
         detail.setText(mac
-                ? "Check your settings, local router, text and vision models, and screen recording access."
-                : "Check your settings, local router, and text and vision models.");
+                ? "Check the local server and text model. Screen access and vision are optional."
+                : "Check your settings, local router and text model.");
         progress.setMaxSize(16, 16);
         progress.setVisible(false);
         progress.managedProperty().bind(progress.visibleProperty());
@@ -67,7 +67,7 @@ public final class OnboardingView extends VBox {
     public void passed() {
         progress.setVisible(false);
         title.setText("You’re ready");
-        detail.setText("All checks passed. Naqal will open directly next time.");
+        detail.setText("Text model registered. Naqal will open directly next time.");
         test.setDisable(false);
         test.setText("Open Naqal");
         skip.setVisible(false);

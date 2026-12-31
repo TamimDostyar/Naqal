@@ -17,49 +17,50 @@ These examples use sample content in light and dark mode. Controls vary by platf
 
 ## Install on your Mac
 
-From the project root, run `./scripts/install-mac.sh` with Maven and a full JDK 21 or newer installed. This builds **Naqal.app** for your Mac on the Desktop. Double-click the wizard to launch it. The bundle includes Java and JavaFX. The llama.cpp server and models still run separately.
+From the project root, run `./scripts/install-mac.sh` with Maven and a full JDK 21 or newer installed. If Naqal already lives in `/Applications`, the installer updates that copy. Otherwise it installs **Naqal.app** on the Desktop. The bundle includes Java and JavaFX. The llama.cpp server and models still run separately.
 
 The first install copies your settings and prompt into `~/Library/Application Support/Naqal/`. Edit `settings/settings.json` and `skills/baseSkill.md` there for the installed app. Quit Naqal and rerun the script to update it. Updates keep those files and move the previous bundle to the Trash.
+
+Use `./scripts/install-mac.sh --build-only` to create a bundle under `target/` without updating the installed app or its settings. When migrating credentials, launch version 1.1.0 or later. Older builds read only the JSON credential and can misreport an authentication failure as a screen recording problem.
 
 The installed app starts with **Show in Dock** enabled and remembers your choice independently of Maven launches. This build is intended for local use and is not notarized for distribution.
 
 ## JavaFX overlay
 
-Run `mvn compile javafx:run` from the project root. The JavaFX classes and stylesheet live in [ui/overlay](ui/overlay). Drag the header to move Naqal. Press Enter to send a text question to the configured model server. Use the stop button to cancel or press Escape while Naqal has focus to minimize it.
+Run `mvn compile javafx:run` from the project root. The floating window activates when clicked. Drag the title to move it. Settings retain the theme, opacity, size mode, position, presentation shortcut and confirmed Dock preference.
 
 ### First launch
 
-| Check your setup | Ask a question |
-| --- | --- |
-| ![Naqal welcome screen with the system check button](assets/ui/onboarding.png) | ![Naqal overlay with the question field and Answer screen button](assets/ui/overlay.png) |
+**Test system and requirements** checks the local text model registration and base instructions. **Not now** opens the workspace without storing success. A completed check skips onboarding on later launches. Use **Settings → Check setup** to repeat diagnostics. Vision and screen recording are optional for typed questions. A successful discovery check doesn't measure inference speed or guarantee available memory.
 
-Select **Test system and requirements** to check settings, the base skill, local router access, text model registration, vision image support and macOS screen recording permission. This test runs without capturing your screen, sending an inference request or downloading models.
+### Controls
 
-After a successful check, Naqal saves completion in your local Java preferences and skips onboarding on later launches. Choose **Open Naqal** to continue. If a check fails, correct the reported issue and select **Test again**. **Not now** opens the overlay for this session and leaves onboarding available next time.
+| Action | Shortcut or control |
+|---|---|
+| Send, insert a line break | Enter, Shift+Enter |
+| Focus the prompt | Command+L |
+| Cancel a request, leave editing, close settings or minimize, in that order | Escape |
+| Clear the current session | Command+Shift+Backspace |
+| Copy the full answer | Command+Shift+C |
+| Hide or restore all Naqal windows | `⌘\` or Command+Shift+Option+H (alternate letter configurable to J or K) |
 
-### Overlay controls
+Select **Expand** for a wider reading area and **Select text** for selectable plain text. The previous answer remains available while the next answer streams. You can draft the next question during generation. Stop interrupts the local client and waits for the worker to finish. Already accepted server work may continue briefly. The overall request deadline is two minutes.
 
-While Naqal reads the screen or generates an answer, the overlay shrinks to a status row beneath the header. Select **Stop** to cancel. The full controls return when the request finishes or you cancel it.
-
-![Compact dark overlay showing Thinking and the Stop button](assets/ui/thinking.png)
-
-Select the **moon** for dark mode or the **sun** for light mode. Naqal remembers your choice across launches. Adjust **Opacity** from 25% to 96% to change how much of the desktop shows through. Text stays opaque.
+Typed conversation memory is off by default. If enabled, it retains up to three recent exchanges within 6,000 characters in memory. Clear removes the current answer, draft and history. **Copy on this Mac only** limits the answer copy controls to the current host when the native bridge is available. Other local applications may still read the clipboard.
 
 ### Screen capture and privacy
 
-**Answer screen** captures one image of the entire display, including other visible apps. On macOS, Naqal uses the display containing most of the active app’s window. On other platforms, it uses the display containing most of the overlay.
+Click **Answer screen** once. Naqal captures the display containing most of its window, excludes its own app, and looks for questions automatically. Move Naqal to the screen you want to read first. Other apps and notifications visible there may be included. Capture runs only on request. If the display disappears, the request stops.
 
-On macOS, Naqal first uses Apple Vision to read the screenshot locally at native display resolution. When it recognizes a Python exercise with a problem statement and method signature, it sends the extracted task directly to the text model. Otherwise, Naqal sends the image to the configured vision endpoint and the resulting text to the language model. Check the endpoint in `settings/settings.json` and close sensitive content before capturing. On macOS, grant screen recording permission to the launching app if prompted.
+Apple Vision reads the pixels locally. Naqal looks for a question block and nearby choices, keeping more context for separate questions or code. Clear text can go directly to the local text model. Uncertain layouts may also send a PNG to the same Mac's vision model. The image is downscaled on context errors, with redundant sizes skipped. Naqal does not persist screenshot files. Your separately managed llama.cpp server has its own logging and retention settings.
 
-**Screen recordings and shared displays can include Naqal.** The macOS **Limit capture** setting requests a window exclusion that some recorders ignore. **Show in Dock** only controls the Dock and app switcher.
+Turn **Show in Dock** off to keep Naqal open locally, remove its Dock icon and request exclusion from compatible capture tools. Turning it back on restores normal sharing. Apple calls the [window sharing flag](https://developer.apple.com/documentation/appkit/nswindow/sharingtype-swift.enum/none) a legacy setting. **Full-display sharing can still expose Naqal.** Share a specific browser tab or another application's window and check the receiving device before displaying private content.
 
-### macOS controls
+Press **Command + backslash** to hide Naqal completely. Press it again from any app to restore the overlay. Hiding preserves the previous answer and draft, cancels active requests and blocks new ones until restored. Settings shows which shortcuts registered. If another app owns Command + backslash, use the alternate shortcut.
 
-Click the question field to type. The blue border indicates that Naqal is receiving keyboard input. Press **Enter** to send or **Escape** to finish editing. Drag the header to move the overlay.
+When an extended display is available, Settings offers **Use display**. Pin Naqal to an unshared monitor and share only the other display. Disconnecting that monitor, mirroring or sleeping triggers hiding. A transition can still expose pixels before the OS delivers an event.
 
-The installed app shows the Dock icon by default. Development launches start with it off. The minus button minimizes Naqal to the Dock when enabled and collapses it to the header otherwise.
-
-For IDE launches, use `overlay.Launcher` as the main class. The macOS prompt uses JavaFX 21’s internal Glass window API. For modular JavaFX launches, add `--add-exports=javafx.graphics/com.sun.glass.ui=ALL-UNNAMED` to the VM options. Maven already supplies this option.
+Grant Screen & System Audio Recording permission to the launching app when prompted. Ad-hoc rebuilds can change the app identity. If the permission stops working, remove the old entry, add the current Naqal.app and reopen it. On systems without the macOS bridge, the app is text-only.
 
 ### Model setup
 
@@ -75,6 +76,7 @@ The overlay opens without downloading models. It requires a running model server
 ## Requirements
 
 - JDK 17 or newer for development, or a full JDK 21 or newer for the macOS installer
+- macOS 14 or newer and Xcode Command Line Tools with a macOS 14+ SDK for the native bridge
 - Maven
 - llama.cpp with router support
 - Network access for the initial model download
@@ -91,20 +93,19 @@ The overlay opens without downloading models. It requires a running model server
 | [service](ui/overlay/service) | `AnswerService` calls the existing text and vision clients on a worker thread. |
 | [platform](ui/overlay/platform) | `ScreenCapture` reads the display. The macOS classes handle native window behavior. |
 
-When you click **Answer screen**, the controller hides the popup briefly and captures the image on the JavaFX thread. While the worker runs, the model moves from reading to thinking. The view observes these changes and displays the final answer.
+The Swift bridge in [native/Naqal.swift](native/Naqal.swift) handles capture, structured OCR, display identity, local clipboard writes and the global shortcut. The Maven macOS profile compiles it into `target/native`. The installer embeds it in the app.
 
 ## Architecture
 
 ```mermaid
 flowchart TD
-    A[Input Image] --> B[Vision Model - 0.8B]
-    B --> C[Text Extraction]
-    C --> D[Prompt Construction]
-    D --> E[Language Model - 7B]
-    E --> F[Final Answer]
+    A[Selected content] --> B[Apple Vision]
+    B -->|Readable text| C[Text model on loopback]
+    B -->|Uncertain| D[Vision model on loopback]
+    D --> C
+    E[Typed question] --> C
+    C --> F[Streaming answer]
 ```
-
-Naqal separates visual recognition from reasoning, allowing each model to perform a specialized task while operating within limited hardware resources.
 
 ## Configuration
 
@@ -118,8 +119,9 @@ Development launches read `settings/settings.json` from the project root. The in
     "modelRepo": "bartowski/Qwen2.5-Coder-7B-Instruct-GGUF",
     "modelFile": "Qwen2.5-Coder-7B-Instruct-Q4_K_M.gguf",
     "url": "http://localhost:8080/v1/chat/completions",
-    "stream": false,
-    "context": 1024
+    "stream": true,
+    "textOutputTokens": 1024,
+    "visionOutputTokens": 1024
   }
 }
 ```
@@ -132,15 +134,18 @@ Development launches read `settings/settings.json` from the project root. The in
 | `modelFile` | GGUF file name without a directory path |
 | `url` | Local llama.cpp inference endpoint |
 | `stream` | Whether streamed responses are enabled |
-| `context` | Configured token budget |
-| `NAQAL_API_KEY` | Optional API authentication key |
+| `textOutputTokens` | Maximum generated text tokens. Legacy `context` is accepted as a fallback. |
+| `visionOutputTokens` | Maximum transcription tokens, default 1024 |
 
-The system prompt used by Naqal is stored in `skills/baseSkill.md`.
+Configure the actual context window in llama.cpp. Changes to settings take effect on restart. Existing installed settings keep their `stream` selection. Enable it explicitly to see partial responses. The text system prompt lives in `skills/baseSkill.md`.
 
-If the model API requires authentication, configure the optional
-`NAQAL_API_KEY` setting in `settings/settings.json`. Naqal sends it as a Bearer token.
+Only loopback HTTP endpoints are allowed. `localhost` maps to `127.0.0.1`. IPv6 loopback is also supported. Router and inference calls bypass proxies and reject redirects. Keep your local server bound to loopback and configure it to use local model files.
 
-Do not commit a real API key.
+### Authentication
+
+For an authenticated server, create a generic password in macOS Keychain Access. Use `com.naqal.desktop.router` as the item name and the normalized server authority, such as `127.0.0.1:8080`, as the account. The application reads it with macOS security and caches it in memory for the session. Approve the Keychain prompt if needed.
+
+To migrate an existing installed JSON credential, run `xcrun swift scripts/import-key.swift < "$HOME/Library/Application Support/Naqal/settings/settings.json"`. This preserves any existing Keychain item. Verify access, then remove the obsolete `NAQAL_API_KEY` property from the old file. The application ignores JSON credentials. Rotate any credential that was previously committed. Keep secrets out of source control.
 
 ## Build and Run
 
@@ -150,7 +155,15 @@ All commands should be executed from the project root containing `pom.xml`.
 
 ```bash
 mvn test
+mvn '-Dtest=*IT' test
+bash scripts/test-native.sh
 ```
+
+The integration tests open a temporary JavaFX window with synthetic data. The native test exercises OCR and PNG resizing in memory. To opt into two real synthetic model requests, run `mvn -Dtest=LocalRouterIT -Dnaqal.localSmoke=true test`. This may load the configured model. The receiver-side checks are listed in [the release checklist](docs/release-checks.md).
+
+For a live macOS test, run `mvn -Dtest=LiveWindowIT -Dnaqal.liveWindow=true test` from a terminal with screen recording access. This opens disposable practice windows and captures only the window matching the test process and title. The tests check arithmetic, multiple choice, two questions together, rewriting, a Python starter and the image-only fallback using the local models. No screenshots are saved and generated code is never executed. Add `-Djpackage.app-path=/Applications/Naqal.app/Contents/MacOS/Naqal` to use the installed bridge and settings with the current Java source. Check **Settings → Check setup** inside Naqal separately because its screen permission can differ from the terminal's.
+
+Run `mvn '-Dtest=LiveWindowIT#currentDisplay' -Dnaqal.liveWindow=true -Dnaqal.liveDisplay=true test` to exercise one-click display capture. The test covers the primary screen with a practice question and places a JavaFX overlay above it. It reads the display once and checks the question before local inference. Close sensitive content first.
 
 ### Run the application
 
@@ -223,7 +236,7 @@ During one benchmark with three requests, text generation was reduced from 457 t
 
 ## Performance Benchmarks
 
-Observed during local development using an Apple M2 Mac with 8 GB of unified memory.
+Historical measurements on an Apple M2 Mac with 8 GB of unified memory. These used a different text model from the current development settings.
 
 | Metric | Observed Performance |
 | --- | --- |

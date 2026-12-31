@@ -5,11 +5,10 @@
         "modelRepo": "mradermacher/gemma-3-12b-it-heretic-i1-GGUF",
         "modelFile": "gemma-3-12b-it-heretic.i1-IQ2_M.gguf",
         "url": "http://localhost:8080/v1/chat/completions",
-        "stream": false,
-        "context": 2048,
-        "NAQAL_API_KEY": "local",
+        "stream": true,
         "temperature": 0.0,
-        "reasoning_budget_tokens": 256
-
+        "reasoning_budget_tokens": 256,
+        "textOutputTokens": 2048,
+        "visionOutputTokens": 1024
     }
 }

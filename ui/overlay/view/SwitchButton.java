@@ -19,6 +19,5 @@ final class SwitchButton extends ToggleButton {
         setGraphic(track);
         getStyleClass().add("switch");
         setMinWidth(Region.USE_PREF_SIZE);
-        setFocusTraversable(false);
     }
 }

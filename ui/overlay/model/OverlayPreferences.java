@@ -62,4 +62,18 @@ public final class OverlayPreferences {
     public void saveDock(boolean visible) {
         store.putBoolean(DOCK_KEY, visible);
     }
+
+    public double number(String key, double fallback) {
+        double value = store.getDouble(key, fallback);
+        return Double.isFinite(value) ? value : fallback;
+    }
+    public String shortcut() { return store.get("hideKey", "H"); }
+    public void saveShortcut(String value) { store.put("hideKey", value); }
+    public void saveWindow(double x, double y, double width, double opacity, boolean expanded) {
+        store.putDouble("x", x);
+        store.putDouble("y", y);
+        store.putDouble("width", width);
+        store.putDouble("opacity", opacity);
+        store.putDouble("expanded", expanded ? 1 : 0);
+    }
 }

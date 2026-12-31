@@ -40,7 +40,9 @@ public final class MacTextRecognition {
             if (request == null) return "";
             send(request, "autorelease");
             Pointer requests = send(type("NSArray"), "arrayWithObject:", request);
-            if (SEND.invokeInt(message(handler, "performRequests:error:", requests, null)) == 0) return "";
+            byte succeeded = (Byte) SEND.invoke(Byte.TYPE,
+                    message(handler, "performRequests:error:", requests, null));
+            if (succeeded == 0) return "";
             Pointer lines = send(request, "results");
             long count = SEND.invokeLong(message(lines, "count"));
             StringBuilder text = new StringBuilder();

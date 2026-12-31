@@ -1,15 +1,14 @@
 package overlay.platform;
 
-import java.awt.image.BufferedImage;
+import com.sun.jna.Pointer;
+import com.sun.jna.ptr.IntByReference;
+import java.io.IOException;
+import naqalBuddy.configuration.LocalEndpointPolicy;
 import java.util.List;
 import javafx.geometry.Rectangle2D;
-import javafx.scene.image.PixelFormat;
-import javafx.scene.robot.Robot;
-import javafx.stage.Screen;
-import javafx.stage.Window;
 
-/** Reads pixels on the JavaFX thread. Encoding and inference run separately. */
-public class ScreenCapture {
+/** ScreenCaptureKit bridge. Capture and Vision never run on the JavaFX application thread. */
+public class ScreenCapture implements CaptureService {
     /** Whether the application is running on macOS. */
     public static final boolean IS_MAC = System.getProperty("os.name").startsWith("Mac");
 
@@ -47,33 +46,77 @@ public class ScreenCapture {
         return selected;
     }
 
-    /**
-     * Captures the display associated with the active macOS window or the overlay platform.
-     *
-     * <p>This method must run on the JavaFX application thread because it uses JavaFX Robot.</p>
-     *
-     * @param panel popup used to select the target display on non-macOS platforms
-     * @return an in-memory RGB screenshot
-     * @throws SecurityException if macOS screen-recording permission is unavailable
-     */
-    public BufferedImage capture(Window panel) {
-        Rectangle2D target;
-        if (IS_MAC) {
-            MacScreen.checkPermission();
-            target = MacScreen.frontWindow();
-        } else {
-            target = new Rectangle2D(panel.getX(), panel.getY(), panel.getWidth(), panel.getHeight());
+
+    private void requirePermission() throws IOException {
+        MacBridge.api();
+        try { MacScreen.checkPermission(); }
+        catch (SecurityException e) {
+            throw new IOException("Allow Screen & System Audio Recording in macOS settings, then reopen Naqal.");
         }
-        var displays = Screen.getScreens().stream().map(Screen::getBounds).toList();
-        // Preserve native Retina pixels for small editor text and punctuation.
-        var image = new Robot().getScreenCapture(null, displayFor(target, displays), !IS_MAC);
-        int width = (int) image.getWidth();
-        int height = (int) image.getHeight();
-        int[] pixels = new int[width * height];
-        image.getPixelReader().getPixels(0, 0, width, height,
-                PixelFormat.getIntArgbInstance(), pixels, 0, width);
-        BufferedImage result = new BufferedImage(width, height, BufferedImage.TYPE_INT_RGB);
-        result.setRGB(0, 0, width, height, pixels, 0, width);
-        return result;
+    }
+
+    static MacBridge.Display currentDisplay(Rectangle2D overlay, List<MacBridge.Display> displays)
+            throws IOException {
+        var active = displays.stream().filter(MacBridge.Display::active).toList();
+        var bounds = active.stream().map(d -> new Rectangle2D(d.x(), d.y(), d.width(), d.height())).toList();
+        try {
+            var selected = displayFor(overlay, bounds);
+            return active.get(bounds.indexOf(selected));
+        } catch (IllegalStateException missing) {
+            throw new IOException("Display unavailable. Move Naqal onto a visible screen and retry.");
+        }
+    }
+
+    @Override public Frame captureCurrent(Rectangle2D overlay) throws IOException {
+        requirePermission();
+        var display = currentDisplay(overlay, MacBridge.displays());
+        return capture(new Target(new Source(display.id(), 0, "", ""), display, 0, 0, 0, 0));
+    }
+
+    public List<Source> windows() throws IOException {
+        requirePermission();
+        return List.of(LocalEndpointPolicy.JSON.treeToValue(
+                MacBridge.json(MacBridge.api().naqal_windows()), Source[].class));
+    }
+
+    public Frame capture(Target target) throws IOException {
+        requirePermission();
+        var api = MacBridge.api();
+        Source source = target.source();
+        if (source == null || source.pid() < 0 || (source.pid() == 0 && (target.display() == null
+                || source.id() != target.display().id() || !MacBridge.displays().contains(target.display()))))
+            throw new IOException("Display changed. Click Answer screen again.");
+        if (Thread.currentThread().isInterrupted()) throw new IOException("Cancelled");
+        Thread worker = Thread.currentThread();
+        Pointer handle = api.naqal_capture(source.id(), source.pid(), target.x(), target.y(),
+                target.width(), target.height(), () -> worker.isInterrupted() ? 1 : 0);
+        if (handle == null) throw new IOException("Screen unavailable. Check screen recording access and retry.");
+        try {
+            if (Thread.currentThread().isInterrupted()) throw new IOException("Cancelled");
+            var data = MacBridge.json(api.naqal_ocr(handle));
+            if (data.path("blank").asBoolean()) throw new IOException("Blank capture. Bring the question into view and retry.");
+            var observations = List.of(LocalEndpointPolicy.JSON.treeToValue(data.path("lines"), Line[].class));
+            int dimension = Math.max(data.path("width").asInt(), data.path("height").asInt());
+            return new Frame() {
+                private boolean closed;
+                public List<Line> lines() { return observations; }
+                public int dimension() { return dimension; }
+                public byte[] png(int size) throws IOException {
+                    if (closed || Thread.currentThread().isInterrupted()) throw new IOException("Cancelled");
+                    var length = new IntByReference();
+                    Pointer bytes = api.naqal_png(handle, size, length);
+                    if (bytes == null) throw new IOException("Could not prepare image.");
+                    try { return bytes.getByteArray(0, length.getValue()); }
+                    finally { api.naqal_free(bytes); }
+                }
+                public void close() {
+                    if (!closed) api.naqal_release(handle);
+                    closed = true;
+                }
+            };
+        } catch (IOException | RuntimeException | Error e) {
+            api.naqal_release(handle);
+            throw e;
+        }
     }
 }

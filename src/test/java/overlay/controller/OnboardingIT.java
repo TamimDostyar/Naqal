@@ -38,6 +38,7 @@ public class OnboardingIT {
             var view = new FutureTask<>(() -> new OverlayView(new OverlayModel("test", false), true));
             Platform.runLater(view);
             var overlay = view.get(5, TimeUnit.SECONDS);
+            onFxThread(() -> { new javafx.scene.Scene(overlay); overlay.applyCss(); });
             var controller = new OnboardingController(overlay, checks, preferences);
             var immediateSuccess = new RequirementsService() {
                 @Override public void check() {}
@@ -73,6 +74,8 @@ public class OnboardingIT {
                 ((Button) overlay.lookup("#test-system")).fire();
                 assertNotNull(overlay.lookup("#capture"));
                 var next = new OverlayView(new OverlayModel("test", false), true);
+                new javafx.scene.Scene(next);
+                next.applyCss();
                 new OnboardingController(next, checks, new OverlayPreferences(node)).showIfNeeded(true);
                 assertNull(next.lookup("#onboarding"));
                 assertNotNull(next.lookup("#capture"));
